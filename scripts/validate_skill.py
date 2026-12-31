@@ -16,7 +16,7 @@ if not head:
     sys.exit("SKILL.md with frontmatter is missing")
 name = re.search(r"^name:\s*(.+)$", head[1], re.M)
 desc = re.search(r"^description:\s*(.+)$", head[1], re.M)
-if not name or name[1].strip() != root.name:
+if not name or name[1].strip() != root.name.lower():
     errors.append(f"name must equal the folder name '{root.name}'")
 if not desc or len(desc[1]) > 1024 or re.search(r"[<>]", desc[1]):
     errors.append("description is missing, over 1024 characters, or has angle brackets")

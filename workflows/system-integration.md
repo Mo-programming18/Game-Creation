@@ -11,8 +11,11 @@ Use after separate systems exist, or when effects feel disconnected. Load the en
 | Footstep | Animation contact | foot, surface, speed | sound, dust, decal, AI hearing |
 | Landed | Motor | fall speed, surface | animation, sound, camera, dust |
 | Broken | Destructible | pieces, impulse, material | physics, sound, dust, navmesh, cover |
+| Shot passes near | Projectile or ray | closest point, shooter | sound, suppression of AI, slight shake |
+| Weapon changed | Loadout | weapon, attachments | handling, hearing radius, HUD, aim camera, save |
 | Weather changed | Weather controller | state, blend | light, sky, rain, materials, ambience, wind |
 
+   Then walk the links that make a world feel connected, and take those that fit: surface to footstep and dust; loudness to enemy hearing; weapon weight to turning and switching; wounds to gait and aim; material to penetration and impact; rain and fog to what enemies and player can see; broken cover to navigation; light to being noticed. Each works in both directions of the fight, or it feels like cheating.
 2. **One source of truth** per fact. A listener never decides that the event happened, and no two systems compute the same thing on their own timers.
 3. **Match the project's mechanism** (signals, delegates, event bus, direct calls); add one only if there is none. Missing listeners or assets must not break gameplay.
 4. **Order within the frame:** input, simulation, animation, IK, camera, effects and audio. Fix one-frame lag here, not with offsets.

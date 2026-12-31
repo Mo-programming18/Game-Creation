@@ -35,6 +35,20 @@ Give every weapon its own numbers here; shared springs are why weapons feel alik
 - **Positioning:** sockets for grip, support hand, muzzle, ejection port, sight. Align the sight with the camera axis when aiming; two-hand IK follows the weapon.
 - **Reactions by weight:** heavy weapons get longer equip, larger inertia and slower settle. Do not add drama a real weapon of that class lacks, unless the style is openly arcade.
 
+## Optics and attachments
+
+**A scope in a third-person game** is a short look through the glass, entered from aiming and left the same way. The body stays in the world.
+
+- **The aimed point must not move.** Before the switch, find the point under the reticle; put the camera at the eyepiece; turn it to that same point. Solve it again in every frame of the way, not once at the end. Without this step a shoulder offset of 0.5 m misses by the same amount. Do it again when leaving.
+- **Magnification** M gives `fov = 2 * atan(tan(base / 2) / M)`. Look speed follows `tan(fov / 2) / tan(base / 2)` times the player's own scope setting.
+- Move in 0.15-0.25 s: camera to the eye, then lens picture, then the character hidden. Swap at the moment when the edge of the scope covers the view. The straight way from shoulder to eye can cut a corner although both ends are free: cast from the eye to the travelling camera and stop short of what it meets.
+- The picture inside: dark tube edge with slight eye shift from sway, thin reticle with holdover marks if bullets drop, no distance blur that hides targets. Sharpness must hold: check level of detail, shadow range and fog at the magnified distance, since they were tuned for the wide view.
+- **Sway** 0.1-0.3 deg from breath, less when crouched, held still for 3-4 s at the cost of recovery. Recoil lifts the picture; the player brings it back.
+- Leave on sprint, reload, vault, roll, weapon change, hit reaction and death. The price of the zoom is the lost surrounding view: keep threat sounds and hit direction clear. In a regular shooter stay at 2-4x, so that it helps at mid range and does not turn the game into sniping.
+- Test: the same point under the reticle before, during and after at 5, 30 and 100 m; a shot lands there at each; thousands of random places and view angles, at a quarter, half and three quarters of the way too, never put the camera inside something.
+
+**Attachments** sit on named sockets, are own models with own material, and act through one function that computes final values from base plus parts. Suppressor: smaller flash, own sound, hearing radius cut to about a third, some damage lost at range. Grip or stock: recoil against switch speed. Replace what they cover: a mounted scope hides the iron sight. Changing parts must survive saving, weapon switching and dropping.
+
 ## Visual response
 
 Muzzle flash 1-3 frames with random roll and scale, light for the same time, smoke that builds in sustained fire. Eject shells from the port with inherited velocity and spin; pool them and play their sound on contact. Tracers every 3-5 rounds, starting at the muzzle. Impact by surface: decal, particles, sound. See `gpu-particles.md` and `materials.md`.

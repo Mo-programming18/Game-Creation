@@ -6,13 +6,19 @@
    node browser_test.mjs --dir dist --eval "window.__game.player.position"
 
    --dir serves a built folder; --url uses a running server. --browser gives a path to the browser.
-   --wait ms after load (2000), --size 1280x720. Exit code 1 on page errors or a throwing scenario.
+   --wait ms after load (2000), or --ready "window.__game" to go on as soon as that is true (60 s at most).
+   --size 1280x720. Exit code 1 on page errors or a throwing scenario.
+   --frames times.json records three runs of frame times after the scenario for perf_compare.py: no frame cap,
+   and each frame waits for the graphics card (WebGL), so it is processor plus card. Good for before and after;
+   in play the two overlap and frames are shorter. Record one test at a time. --gpu high asks for the
+   stronger card of a laptop; the card in use is printed, since numbers from another card, or from
+   software rendering, cannot be compared.
 
    A scenario is a module: export default async ({ ev, key, shot, sleep, sounds }) => { ... }
      ev(js)            evaluate in the page (promises awaited), returns JSON values
      key(code, down)   hold or release, e.g. key('KeyW', true)
      shot(name)        screenshot      sounds()   [{ ms, seconds, src }] started so far
-   Throw to fail. Frame rates here come from software rendering and say nothing about real hardware. */
+   Throw to fail. */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -21,7 +27,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = {};
-const known = ['dir', 'url', 'keys', 'scenario', 'eval', 'out', 'browser', 'wait', 'size'];
+const known = ['dir', 'url', 'keys', 'scenario', 'eval', 'out', 'browser', 'wait', 'size', 'frames', 'gpu', 'ready'];
 for (let i = 2; i < process.argv.length; i += 2) {
   const k = process.argv[i].replace(/^--/, '');
   if (k === 'help' || !known.includes(k) || process.argv[i + 1] === undefined) {
@@ -69,7 +75,7 @@ const out = path.resolve(args.out ?? 'browser-test');
 const [w, h] = (args.size ?? '1280x720').split('x');
 const profile = mkdtempSync(path.join(tmpdir(), 'game-test-'));
 const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio',
-  '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' });
+  '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', ...(args.frames ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : []), ...(args.gpu === 'high' ? ['--force_high_performance_gpu'] : []), `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' });
 const problems = [];
 let ws;
 try {
@@ -114,13 +120,23 @@ try {
   };
   const sounds = () => ev('window.__sounds');
   await Promise.all([send('Runtime.enable'), send('Log.enable'), send('Page.enable')]);
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__sounds = [];
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__sounds = []; window.__contexts = [];
+    { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...a) { const g = get.call(this, kind, ...a); if (g && /^webgl/.test(kind) && !__contexts.includes(g)) __contexts.push(g); return g; }; }
     { const start = AudioBufferSourceNode.prototype.start, play = HTMLMediaElement.prototype.play, ms = () => Math.round(performance.now());
       AudioBufferSourceNode.prototype.start = function (...a) { __sounds.push({ ms: ms(), seconds: +(this.buffer?.duration ?? 0).toFixed(3), src: 'buffer' }); return start.apply(this, a); };
       HTMLMediaElement.prototype.play = function () { __sounds.push({ ms: ms(), seconds: this.duration || 0, src: this.currentSrc || this.src }); return play.call(this); }; }` });
   const nav = await send('Page.navigate', { url });
   if (nav.errorText) throw new Error(`${url}: ${nav.errorText}`);
-  await sleep(Number(args.wait ?? 2000));
+  if (args.ready) {
+    const end = Date.now() + 60000;
+    while (!(await ev(`(() => { try { return !!(${args.ready}); } catch { return false; } })()`).catch(() => false))) {
+      if (Date.now() > end || problems.length) throw new Error(`not ready: ${args.ready}`);
+      await sleep(100);
+    }
+  }
+  await sleep(Number(args.wait ?? (args.ready ? 200 : 2000)));
+  const gpu = await ev(`(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g?.getExtension('WEBGL_debug_renderer_info'), n = e && g.getParameter(e.UNMASKED_RENDERER_WEBGL); g?.getExtension('WEBGL_lose_context')?.loseContext(); window.__contexts = window.__contexts.filter(c => c !== g); return n || 'unknown'; })()`);
+  console.log(`graphics ${gpu}`);
   await shot('start');
   for (const step of args.keys?.split(',') ?? []) {
     const [code, ms = '300'] = step.split(':');
@@ -132,6 +148,14 @@ try {
   }
   if (args.scenario) await (await import(pathToFileURL(path.resolve(args.scenario)))).default({ ev, key, shot, sleep, sounds });
   if (args.eval) console.log('eval', JSON.stringify(await ev(args.eval)));
+  if (args.frames) {
+    const runs = [];
+    for (let i = 0; i < 3; i++) runs.push(await ev(`new Promise(done => { const t = [], end = performance.now() + 12000; let last = 0; const step = () => { for (const g of window.__contexts) { const f = g.READ_FRAMEBUFFER, was = f && g.getParameter(g.READ_FRAMEBUFFER_BINDING); if (f) g.bindFramebuffer(f, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); if (f) g.bindFramebuffer(f, was); } const now = performance.now(); if (last) t.push(+(now - last).toFixed(2)); last = now; t.length < 600 && now < end ? requestAnimationFrame(step) : done(t.slice(20)); }; requestAnimationFrame(step); })`));
+    mkdirSync(path.dirname(path.resolve(args.frames)), { recursive: true });
+    writeFileSync(path.resolve(args.frames), JSON.stringify(runs));
+    const all = runs.flat().sort((a, b) => a - b);
+    console.log(`frames ${all.length}, median ${all[all.length >> 1]} ms, on ${gpu}${/swiftshader|basic render/i.test(gpu) ? ' (SOFTWARE rendering: not a measurement of the game)' : ''}`);
+  }
   const played = {};
   for (const s of await sounds()) { const n = `${s.src} ${s.seconds}s`; played[n] = (played[n] ?? 0) + 1; }
   console.log('sounds started', JSON.stringify(played));

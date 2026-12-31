@@ -1,15 +1,8 @@
 # Blender Asset Pipeline
 
-## 1. Find out how Blender can be reached
+## 1. Reach Blender
 
-Check in this order, and use the first that works:
-
-1. **Local executable, headless.** Repeatable, private and free. Look on PATH, then `C:\Program Files\Blender Foundation\Blender *\blender.exe`, `/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, Snap, Flatpak, Steam. Also search the project and its tool folders for a portable copy. Confirm with `--version`.
-2. **Connected Blender tools** driving the user's own Blender. Good for an open scene and viewport screenshots. Inspect the scene before changing it and never clear a user's file.
-3. **Hosted Blender or image-to-3D services**, if connected. These upload content and may cost credits, so ask first. Generated meshes need retopology, scale and UV checks like any other source.
-4. **None.** Write the complete `.py` script, tell the user the one command to run, and use engine primitives or code-built geometry with the final names and dimensions meanwhile. Report the assets as pending. Do not install Blender without permission.
-
-Run headless as below. Put Blender flags before `--`, script arguments after it.
+Routes, connected tools and script rules: `blender-automation.md`. Scripts here run without a window through `python scripts/blender_run.py script.py -- <arguments>`, or directly:
 
 ```
 blender -b --factory-startup --python-exit-code 1 --python build_asset.py -- --out build/
@@ -107,7 +100,7 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/blender_bake.
 
 ## 5. Rig and animate
 
-Few deform bones, clear names, roll consistent, max 4 influences per vertex, weights normalized. Name actions as the engine will call them. Bake constraints and IK to keys before exporting. Export at 30 or 60 fps with matching scene rate. Prefer mechanical and prop animation; see `animation.md` on the limits for human motion.
+Few deform bones, clear names, roll consistent, max 4 influences per vertex, weights normalized. Name actions as the engine will call them. Export at 30 or 60 fps with matching scene rate. Control rigs, baking IK to keys and moving clips between skeletons: `rigging.md`. Prefer mechanical and prop animation; see `animation.md` on the limits for human motion.
 
 ## 6. Validate and export
 
@@ -131,6 +124,8 @@ OBJ is for static geometry exchange only: no rig, animation or PBR.
 For breakables, `scripts/blender_fracture.py` cuts a closed mesh into Voronoi pieces with an inner material, volume and neighbor data. It prints how much volume was kept (expect 1.0) and how many pieces are unsealed (expect 0; try another seed otherwise).
 
 ## 7. Integrate it
+
+First read the exported file the way the engine will: `python scripts/glb_check.py model.glb --need-textures --need-nodes "muzzle,grip"`. It finds textures that never left Blender, dropped sockets and clips, and wrong size.
 
 Import into the project, assign to the real scene object or spawner, replace the stand-in, connect collision, sockets, materials and LODs in the way the engine file describes, and clear old references. An unreferenced file in the asset folder does not count.
 

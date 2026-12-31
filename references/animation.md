@@ -59,6 +59,16 @@ Quaternions for storage and interpolation; take the short path (negate if the do
 - **Cloth:** few hundred vertices, pinned with painted weights, capsule collision, wind; spring bones for minor pieces; reset upon teleport. Keep a skinned fallback at distance.
 - **Feathers and fur:** cards or shells with groom direction, layered by body region, wing feathers as bones fanned by spread. Only for creatures seen up close.
 
+## Slides, dodges, vaults
+
+They move the body faster than the legs could, so the pose must explain it. **Slide:** only from a sprint, 0.6-0.9 s, speed falls from sprint to crouch, hips low, one leg forward, capsule lowered at once and raised only with room above. **Dodge:** a step of 2-3 m in the direction of input, most of the way in the first 0.2 s, ending in a planted foot. **Vault:** measure height and depth of the obstacle first, then warp hands to its edge. All of them sweep the capsule, so that they never end in a wall, keep the camera steady, and can be left early by firing or jumping. Give them a cost or a short recovery, or they replace walking.
+
+## Faces and cutscenes
+
+- **Speech:** 8-12 mouth shapes driven by phonemes or loudness, jaw first, blended over 60-100 ms and 1-2 frames ahead of the sound. Blinks every 2-6 s, eyes lead the head by 0.1-0.2 s, brows on stressed words. Beyond 5 m only jaw and head movement read.
+- **Scenes:** block bodies and cameras first, then hands and faces. Start from the pose in which play stopped, inertialize into the first clip and back out of the last. Every scene can be skipped and leaves the same state as when watched.
+- Moving clips to another skeleton: `rigging.md`. Choice between state machine, blend trees and motion matching: `character-locomotion.md`.
+
 ## Cost
 
 Update distant characters at 15-30 Hz with interpolation, drop IK and fingers by LOD, disable off-screen pose evaluation while preserving events, keep 60-100 bones for mobile characters.

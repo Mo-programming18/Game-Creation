@@ -1,6 +1,6 @@
 # Workflow: New Game
 
-Load: `references/technique-selection.md`, the engine file, then the genre workflow if one fits.
+Load: `references/technique-selection.md`. After step 2 has settled the engine, its file. If the game has shooting in third person, `workflows/third-person-shooter.md` too; every other genre is built from the system references at the step that needs them.
 
 1. **Brief.** One sentence of fantasy, the core loop (do, get, decide), camera, style, platform, session length, win and fail. Assume what was not given and say so. Cut scope to what can be finished well: one level, one enemy type done properly beats five sketches.
 2. **Engine.** Honor the user's choice. Otherwise: browser play or quick sharing, Three.js; small team 3D or 2D, Godot; mobile and broad tooling, Unity; high-end realism, Unreal. Consider what is installed here and what you can really run and test.
