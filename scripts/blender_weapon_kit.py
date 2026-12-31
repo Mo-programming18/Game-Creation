@@ -27,6 +27,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 # color, color of worn edges, roughness, metallic, wear 0-1, relief: kind, size (features per meter), depth (m)
@@ -35,10 +36,10 @@ MATERIALS = {
     "bright":   dict(color=(.50, .50, .51), worn=(.62, .62, .62), rough=.27, metal=1, wear=.3, relief="brushed", scale=1200, depth=.00002),
     "alu":      dict(color=(.035, .036, .040), worn=(.40, .41, .43), rough=.50, metal=.85, wear=.5, relief="grain", scale=2600, depth=.00003),
     "tan":      dict(color=(.300, .225, .145), worn=(.36, .35, .33), rough=.58, metal=.15, wear=.55, relief="grain", scale=2200, depth=.00004),
-    "polymer":  dict(color=(.030, .031, .033), worn=(.075, .075, .078), rough=.66, metal=0, wear=.35, relief="grain", scale=1500, depth=.00009),
-    "stipple":  dict(color=(.026, .027, .029), worn=(.06, .06, .062), rough=.78, metal=0, wear=.3, relief="cells", scale=620, depth=.00035),
+    "polymer":  dict(color=(.021, .022, .024), worn=(.060, .060, .063), rough=.66, metal=0, wear=.35, relief="grain", scale=1500, depth=.00009),
+    "stipple":  dict(color=(.019, .020, .022), worn=(.05, .05, .052), rough=.78, metal=0, wear=.3, relief="cells", scale=620, depth=.00035),
     "rubber":   dict(color=(.018, .018, .019), worn=(.04, .04, .041), rough=.88, metal=0, wear=.15, relief="grain", scale=900, depth=.0001),
-    "wood":     dict(color=(.190, .080, .032), worn=(.34, .19, .09), rough=.46, metal=0, wear=.45, relief="wood", scale=60, depth=.00012),
+    "wood":     dict(color=(.190, .080, .032), worn=(.34, .19, .09), rough=.46, metal=0, wear=.45, relief="wood", scale=150, depth=.00012),
     "brass":    dict(color=(.62, .40, .14), worn=(.80, .58, .25), rough=.30, metal=1, wear=.3, relief="brushed", scale=900, depth=.00001),
     "red":      dict(color=(.38, .018, .012), worn=(.5, .08, .05), rough=.52, metal=0, wear=.2, relief="grain", scale=900, depth=.00005),
     "white":    dict(color=(.72, .72, .68), worn=(.4, .4, .4), rough=.6, metal=0, wear=.1, relief="grain", scale=900, depth=.00002),
@@ -76,11 +77,15 @@ class Weapon:
             bpy.data.objects.remove(o, do_unlink=True)
         self.name, self.seed, self.wear = name, seed, wear
         self.parts, self.pivots, self.sockets, self._group = [], {"body": (0, 0, 0)}, {}, "body"
+        self.loose = set()
 
     # ---- organization ----
-    def group(self, name, pivot=None):
-        """Following parts belong to this moving piece. Its pivot is where it slides from or turns about."""
+    def group(self, name, pivot=None, loose=False):
+        """Following parts belong to this moving piece. Its pivot is where it slides from or turns about.
+        A loose piece, such as a round for the hand, stays out of the LOD."""
         self._group = name
+        if loose:
+            self.loose.add(name)
         if pivot is not None or name not in self.pivots:
             p = tuple(pivot or (0, 0, 0))
             self.pivots[name] = p + (0,) * (3 - len(p))
@@ -363,8 +368,8 @@ class Weapon:
         height = None
         relief, scale, depth = spec["relief"], spec["scale"], spec["depth"]
         if relief == "wood":
-            ring = noise(scale, 7, (1, .055, 1))
-            vein = noise(scale * 9, 3, (1, .03, 1))
+            ring = noise(scale, 7, (1, .035, 1))
+            vein = noise(scale * 5, 3, (1, .02, 1))
             color = mix(step(ring, .36, .66), shade(.42), shade(1.45))
             color = mix(math_("MULTIPLY", step(vein, .55, .68), .55), color, shade(.25))
             height = vein
@@ -447,7 +452,8 @@ class Weapon:
             o.hide_render = True  # clear parts must not darken what is behind them
         images = {}
         for kind in ("color", "orm", "normal"):
-            im = bpy.data.images.new(f"{self.name}_{kind}", size, size, alpha=False, float_buffer=False)
+            im = bpy.data.images.new(f"{self.name}_{kind}", size, size, alpha=True, float_buffer=False)
+            im.generated_color = (0, 0, 0, 0)
             im.colorspace_settings.name = "sRGB" if kind == "color" else "Non-Color"
             for _, S in mats.values():
                 S["img"].image = im
@@ -458,11 +464,32 @@ class Weapon:
                 else:
                     S["links"].new(S[kind], S["emit"].inputs[0])
                     S["links"].new(S["emit"].outputs[0], S["out"].inputs[0])
-            bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT", margin=8, use_clear=True)
+            bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT", margin=0, use_clear=True)
+            self._spread(im, size)
             images[kind] = im
         for o in glass:
             o.hide_render = False
         return images
+
+    @staticmethod
+    def _spread(im, size, steps=10):
+        """Fills the gaps between islands with the nearest color. Blender's own margin would paint over the islands of other parts."""
+        px = np.empty(size * size * 4, np.float32)
+        im.pixels.foreach_get(px)
+        px = px.reshape(size, size, 4)
+        rgb, full = px[..., :3], px[..., 3] > .5
+        for _ in range(steps):
+            total, count = np.zeros_like(rgb), np.zeros((size, size), np.float32)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                near = np.roll(full, (dy, dx), (0, 1))
+                total += np.roll(rgb, (dy, dx), (0, 1)) * near[..., None]
+                count += near
+            new = ~full & (count > 0)
+            rgb[new] = total[new] / count[new][:, None]
+            full |= new
+        px[..., 3] = 1
+        im.pixels.foreach_set(px.ravel())
+        im.update()
 
     def _final(self, images, folder):
         for k, im in images.items():
@@ -557,7 +584,7 @@ class Weapon:
             o.location = pv
             o.parent = root
             pieces[g] = o
-            if final.name in [m.name for m in o.data.materials]:
+            if g not in self.loose and final.name in [m.name for m in o.data.materials]:
                 spare.append(o)
         tris = lambda o: (o.data.calc_loop_triangles(), len(o.data.loop_triangles))[1]
         rep["triangles"] = {g: tris(o) for g, o in pieces.items()}

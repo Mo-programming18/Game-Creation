@@ -55,6 +55,8 @@ GLB with Draco or Meshopt geometry and KTX2 textures; set up the matching decode
 - Dispose geometries, materials and textures on level change; watch `renderer.info.memory`.
 - Resize must update the camera, renderer and composer.
 - Compile ahead with `renderer.compileAsync`.
+- `Material.clone()` drops `onBeforeCompile` and `customProgramCacheKey`. Patch clones again (shards, dissolving bodies), or they look different and compile in the middle of play.
+- `renderer.info.programs` growing during play names the late material; compare its `cacheKey` with the others to see what differs. The `long-animation-frame` observer separates script time from waiting.
 - Tools: `renderer.info.render`, stats-gl, Spector.js, browser performance panel. Headless browsers usually use software rendering, so frame rates there say nothing about real hardware.
 - Verify in a real browser, headless if need be. The script serves a build, holds keys, takes screenshots, lists page errors and counts the sounds started:
 

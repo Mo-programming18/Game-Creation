@@ -35,7 +35,7 @@ Quaternions for storage and interpolation; take the short path (negate if the do
 - **Two-bone analytic** for arms and legs, with a pole vector that keeps knees and elbows from flipping. CCD or FABRIK for tails and spines.
 - **Foot placement:** cast from above each foot; lower the pelvis by the larger downward offset; move feet; rotate to the surface normal (max 30-40 deg); smooth offsets; fade out in the air.
 - **Foot lock:** at contact, store the world position and hold it until lift-off; release if stretch exceeds the leg length or the error passes 10-20 cm, blending over 0.1-0.2 s.
-- **Hand IK:** weapon follows the dominant hand; the other solves to a grip socket. Fade it off during reload.
+- **Hand IK:** solve the bones that are drawn, not a helper skeleton with other arm lengths, and measure the palm-to-grip distance (under 2 cm). Weapon follows the dominant hand; the other solves to a grip socket. Fade it off during reload.
 - **Look at:** share across eyes, head, neck, chest; limit and delay.
 
 ## Transitions

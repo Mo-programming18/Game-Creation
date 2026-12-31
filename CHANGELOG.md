@@ -15,6 +15,10 @@ Tag: `v1.2.0-ultra-mode`. An in-place upgrade; every file of v1.1 keeps its name
 ### Audio
 - `sfx_master.py` turns raw takes from any source into layered, equalized, leveled variations by recipe, and renders impulse responses for rooms, halls, tunnels, streets and fields.
 - Clearer rule on consent for generator credits.
+- The mastering script cuts footsteps out of running takes, aligns shots and impacts to the blow itself, and mixes to mono before it aligns.
+
+### Learned on a real game
+- Finding and removing stutter on first use, cloned materials that lose their patches, solving the arms that are drawn, echo filters at the device rate.
 
 ### Knowledge base
 - 130 techniques in 15 categories. New: weapons, Blender production, AI, optimization, testing. The validator now fails if a guide does not explain a technique it is named for.
