@@ -52,6 +52,18 @@ Order-of-magnitude starting points; the measured frame time decides. Virtualized
 9. Physics: fewer active bodies, simpler shapes, sleeping, tight layer matrix.
 10. Loading: stream asynchronously, compress textures and geometry, precompile shaders, show the playable part first.
 
+## Stutter on first use
+
+A steady average with single frames of 50-300 ms usually means something is prepared the first time it appears. Look at what the slow frame waited for:
+
+| Sign | Cause | Fix |
+|---|---|---|
+| Script time short, frame long | Graphics driver or interface layer preparing its first draw | Draw it once, tiny or nearly transparent, while loading |
+| Time inside the renderer, shader count goes up | A material or light count not met before | Warm every material in the exact state it is used in: same lights, shadows, sides and patches |
+| Time in your own code once | Lazy setup: echo filters, pools, navigation | Build it at load |
+
+Test with a scripted firefight that changes weapons, breaks things and kills, not with a walk. Note which event came just before each slow frame. Test with an empty cache too, as on a player's first start.
+
 ## Quality settings
 
 Provide presets when hardware varies: resolution scale, shadows, effects, view distance, post. Never tie gameplay (visibility, physics rate, input) to them.

@@ -1,6 +1,7 @@
 """Turn raw takes (generated, recorded or synthesized) into game-ready sounds. Needs numpy and scipy.
 
 python sfx_master.py split takes.wav --out raw [--gap 0.15]     cut one file into takes at the silences
+python sfx_master.py steps run.wav --out raw [--length 0.3]     cut footsteps, heel and toe together
 python sfx_master.py build recipe.json --src raw --out audio    layer, equalize, saturate, level
 python sfx_master.py spaces --out audio/spaces                  impulse responses for rooms and outdoors
 
@@ -10,7 +11,8 @@ A recipe is a list. Each entry writes <out>_1.wav, <out>_2.wav ...:
             {"files": "thump_*.wav", "gain": -4, "lp": 160, "at": 0.002, "pitch": -3}],
  "eq": [["low", 90, 3], ["bell", 3200, -4, 1.2], ["high", 8000, 2]]}
 
-Every layer starts at its own onset, so shots line up to the sample. Layers with several files take
+Every layer starts at its own onset, so shots line up to the sample. "strike": true starts at the blow itself
+and skips clicks or handling before it; use it for shots and impacts. Layers with several files take
 turns; "vary" (default 0.4) changes pitch by that many semitones per variation. "at" is in seconds,
 "gain" in dB, "pitch" in semitones, "take" picks fixed files by index, "reverse" and "smear" (seconds)
 make risers and far versions. "loop": true cross-fades the ends. "stereo": true keeps two channels.
@@ -19,11 +21,14 @@ import argparse
 import fnmatch
 import json
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
+
+warnings.filterwarnings("ignore", category=wavfile.WavFileWarning)
 
 RATE = 44100
 
@@ -50,6 +55,14 @@ def onset(x, drop=26):
     a = np.abs(x).max(axis=1)
     k = np.argmax(a > a.max() * 10 ** (-drop / 20))
     return max(0, int(k) - RATE // 1000)
+
+
+def strike(x):
+    """Start of a blow or a shot: where the loudness over 4 ms first comes within 6 dB of its highest.
+    Clicks, handling and hiss before it are left out, so the sound lands together with the picture."""
+    w = max(1, RATE // 250)
+    e = np.sqrt(np.convolve((x ** 2).max(axis=1), np.ones(w) / w)[:len(x)])
+    return max(0, int(np.argmax(e > e.max() * .5)) - w - RATE // 1000)
 
 
 def db(v):
@@ -99,6 +112,27 @@ def split(path, out, gap):
     print(f"{Path(path).name}: {len(takes)} takes")
 
 
+def steps(path, out, length, most=6):
+    """Footsteps come as heel and toe pairs that silence cannot separate, so cut at the strong attacks instead."""
+    x = read(path)
+    e = np.sqrt(signal.fftconvolve((x ** 2).mean(axis=1), np.ones(RATE // 200) / (RATE // 200), "same").clip(0))
+    rise = np.maximum(0, e[RATE // 50:] - e[:-(RATE // 50)])
+    peaks, _ = signal.find_peaks(rise, height=rise.max() * .16, distance=int(.045 * RATE))
+    first, last = [], -RATE
+    for k in peaks:
+        if k - last > .26 * RATE:
+            first.append(k)
+            last = k
+    first = [k for k in first if k + length * RATE < len(x)]
+    first = sorted(sorted(first, key=lambda k: -rise[k])[:most])
+    for i, k in enumerate(first, 1):
+        y = x[max(0, k - int(.012 * RATE)):k + int(length * RATE)].copy()
+        m = int(.06 * RATE)
+        y[-m:] *= np.cos(np.linspace(0, np.pi / 2, m))[:, None]
+        write(out / f"{Path(path).stem}_{i}.wav", y)
+    print(f"{Path(path).name}: {len(first)} steps")
+
+
 def build(job, src, out):
     files = sorted(p for p in src.rglob("*.wav"))
     channels = 2 if job.get("stereo") else 1
@@ -115,7 +149,9 @@ def build(job, src, out):
             if not hits:
                 sys.exit(f"{job['out']}: nothing matches {pat}")
             x = read(hits[v % len(hits)])
-            x = x[onset(x, L.get("drop", 26)) if not L.get("whole") else 0:]
+            if channels == 1:  # first, because parts of a stereo take can cancel out in mono
+                x = x.mean(axis=1, keepdims=True)
+            x = x[0 if L.get("whole") else strike(x) if L.get("strike") else onset(x, L.get("drop", 26)):]
             x = x / max(1e-9, np.abs(x).max())
             if L.get("reverse"):
                 x = x[::-1]
@@ -132,7 +168,7 @@ def build(job, src, out):
                 x = x[: int(L["keep"] * RATE)]
             f = min(len(x), int(L.get("fade", .02) * RATE))
             x[-f:] *= np.cos(np.linspace(0, np.pi / 2, f))[:, None] ** 2
-            x = x.mean(axis=1, keepdims=True) if channels == 1 else np.repeat(x, 2, 1) if x.shape[1] == 1 else x
+            x = np.repeat(x, 2, 1) if channels == 2 and x.shape[1] == 1 else x
             a = int(L.get("at", 0) * RATE)
             m = min(len(x), n - a)
             if m > 0:
@@ -195,16 +231,20 @@ def spaces(out):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["split", "build", "spaces"])
+    p.add_argument("command", choices=["split", "steps", "build", "spaces"])
     p.add_argument("files", nargs="*")
     p.add_argument("--src", default=".")
     p.add_argument("--out", required=True)
     p.add_argument("--gap", type=float, default=.15)
+    p.add_argument("--length", type=float, default=.3, help="seconds per footstep")
     p.add_argument("--only", help="build only outputs that match this pattern")
     a = p.parse_args()
     if a.command == "split":
         for f in a.files:
             split(f, Path(a.out), a.gap)
+    elif a.command == "steps":
+        for f in a.files:
+            steps(f, Path(a.out), a.length)
     elif a.command == "spaces":
         spaces(Path(a.out))
     else:
