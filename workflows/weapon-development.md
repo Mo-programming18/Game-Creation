@@ -6,7 +6,7 @@ Load: `references/weapon-systems.md`, `references/animation.md`, `references/gam
 2. **Identity card** per weapon: role, range, rhythm, weight, sound in one line, drawback. If two cards read alike, merge them.
 3. **Mechanics in grey-box:** data record, state machine, shot and hit record. Prove rate, ammunition and accuracy by numbers on a target range.
 4. **Handling:** recoil, spread, sway, aim, switch. Tune by hitting targets at three distances.
-5. **Model** via `workflows/asset-production.md`, with separate moving parts and empties for muzzle, ejection, grips and sight.
+5. **Model** via `workflows/blender-weapon.md`: actual geometry, separate moving parts, sockets. Go on with step 6 only when it is in the character's hands.
 6. **Animation:** hold pose, fire, staged reload, empty reload, equip, holster, dry fire. Events mark each stage. Support hand by IK, released while it handles the magazine.
 7. **Sound** via `workflows/sound-design.md`: transient, body, low end, mechanism, tails by environment, distant version, handling, shells, impacts.
 8. **Effects:** flash, light, smoke, shell, tracer, impacts by surface.

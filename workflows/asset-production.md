@@ -1,5 +1,7 @@
 # Workflow: 3D Asset Production
 
+Weapons have their own workflow: `workflows/blender-weapon.md`.
+
 Load: `references/blender-pipeline.md`; `references/materials.md` for surfaces; the engine file for import.
 
 1. **Inventory.** Existing assets worth keeping, stand-ins to replace, missing ones. Fill in `templates/asset-manifest.md` in order of screen time.

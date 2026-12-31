@@ -50,6 +50,8 @@ Materials: hard and bare raise brightness and decay; carpet, crowds and vegetati
 
 Gunfire shows the difference best. Switch the tail layer by zone in addition to the reverb send: a short dense room tail indoors, a long thin one outdoors. The first shot heard after crossing a doorway should already have the new tail.
 
+**Impulse responses:** use recordings when licensed, or `scripts/sfx_master.py spaces`. Send only transients and voices to them, keep the send below the dry level outdoors, and cross-fade two convolvers on a change of space; swapping the buffer of one clicks.
+
 **Without zones authored:** cast 8-16 rays from the listener at 2-4 Hz; mean distance gives size, share of misses gives openness, hit materials give brightness. Blend between three or four profiles.
 
 ## Engine support

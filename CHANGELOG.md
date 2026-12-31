@@ -1,5 +1,29 @@
 # Release Notes
 
+## game-creation v1.2.0 — ULTRA MODE: Maximum Quality & Autonomous Game Development
+
+Tag: `v1.2.0-ultra-mode`. An in-place upgrade; every file of v1.1 keeps its name and purpose.
+
+### Modes
+- STANDARD, PRO and ULTRA, by command or chosen from the task. The mode sets the depth of analysis, assets, passes and testing, not the amount of code.
+- ULTRA workflow: capture a baseline, score gates with evidence, close the gaps a player notices, hostile pass, measure again, with a stop rule.
+
+### Weapons made in Blender
+- Weapon kit: outlines, sections, lathes and lofts become beveled parts with their own finish and wear, baked to one texture set, with moving groups, pivots, sockets, LOD, checks, export and renders.
+- Reference with real proportions, moving parts, budgets, attachment and a table of common faults; an eleven-step workflow that ends in play, not at the export.
+
+### Audio
+- `sfx_master.py` turns raw takes from any source into layered, equalized, leveled variations by recipe, and renders impulse responses for rooms, halls, tunnels, streets and fields.
+- Clearer rule on consent for generator credits.
+
+### Knowledge base
+- 130 techniques in 15 categories. New: weapons, Blender production, AI, optimization, testing. The validator now fails if a guide does not explain a technique it is named for.
+- Parallax and displacement mapping explained.
+
+### Templates and checks
+- Quality report with acceptance limits, and release report. Project analysis asks for a verdict and an action per system.
+- The validator also checks modes and that every workflow is reachable from SKILL.md.
+
 ## game-creation v1.1.0 — Realism, Immersion & Autonomous Production Update
 
 An in-place upgrade of the existing skill. All v1.0 file names remain valid, and nothing was removed.

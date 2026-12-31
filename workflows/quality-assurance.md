@@ -25,7 +25,7 @@ Only "Verified" may be described as working or complete.
 
 ## Procedure
 
-1. Write expected results before running, in `templates/test-plan.md`.
+1. Write expected results before running, in `templates/test-plan.md`; for ULTRA work score the gates in `templates/quality-report.md` as well.
 2. **Happy path**, then **interrupt** each action halfway, then **edges** (wall, ledge, zero ammunition, no target, many targets), then **stress** (worst scene), then **time** (30 and 144 fps, pause, slow motion, ten minutes), then **lifecycle** (death, restart ten times, reload).
 3. **Regression:** the list of what worked before you started.
 4. **See and hear:** fixed viewpoints before and after; animation at quarter speed; audio checks from `references/audio.md`. For qualities you cannot perceive in this session, ask the user about specific items.

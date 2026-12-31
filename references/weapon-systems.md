@@ -28,6 +28,8 @@ Each weapon is a data record; code reads it. Minimum fields: fire mode and rate,
 
 ## Handling
 
+Give every weapon its own numbers here; shared springs are why weapons feel alike even when damage differs. The model with its moving parts comes from `workflows/blender-weapon.md`.
+
 - **Recoil:** split into camera kick (affects aim, recovers partly), weapon kick (spring, visual only) and spread. A learnable vertical pattern with small sideways noise beats pure randomness. Recover only the part the player did not compensate for.
 - **Sway and inertia:** springs driven by look and movement delta: rotate 1-3 deg, stiffness high enough to settle in 0.2-0.3 s; reduce by about 80 percent when aiming.
 - **Positioning:** sockets for grip, support hand, muzzle, ejection port, sight. Align the sight with the camera axis when aiming; two-hand IK follows the weapon.
@@ -57,7 +59,7 @@ Give each weapon an **identity card** before producing: caliber feel, mechanism,
 - **Impacts:** by material and energy, separate from the shot, delayed by travel time.
 - **Environment:** indoor, outdoor or street tail by zone, see `spatial-audio.md`.
 
-Produce the layers with a generator (`higgsfield-audio.md`) or with `scripts/synth_sfx.py` (`gunshot`, `guntail`, `weapon`, `shell`, `nearmiss`, `impact`). Never map one gunshot to several weapons, even with pitch changes; `scripts/audio_qa.py` reports files that are the same underneath.
+Produce the layers with a generator (`higgsfield-audio.md`) and combine them with `scripts/sfx_master.py`, or with `scripts/synth_sfx.py` (`gunshot`, `guntail`, `weapon`, `shell`, `nearmiss`, `impact`). Never map one gunshot to several weapons, even with pitch changes; `scripts/audio_qa.py` reports files that are the same underneath.
 
 ## Tests
 

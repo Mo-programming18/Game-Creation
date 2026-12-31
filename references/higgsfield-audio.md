@@ -2,14 +2,13 @@
 
 Preferred generator for sound effects when it is connected. If it is not, or the user declines the cost, go straight to `audio-production.md`; production does not stop here.
 
-
 ## Verify access
 
 Look for connected Higgsfield tools and read their current schemas; names and models change, so the schema wins over this file. When this skill was written (December 2026) the connector offered audio generation, a batch version, a cost estimate and job polling, with a sound-effect use case and a duration in seconds. If a tool search finds nothing, treat Higgsfield as not connected.
 
 ## Generate
 
-1. **Estimate and ask.** Generation uses the user's credits. Quote the batch and get a yes, unless they already approved spending. Start with one test sound per family before the full set.
+1. **Estimate and ask.** Generation uses the user's credits. Quote the batch and get a yes. A request that names Higgsfield as the source to use is a yes for a modest batch: keep it small, reuse takes, and report the credits spent. Look for unlimited or free modes first. Start with one test sound per family before the full set.
 2. Mark requests as sound effects and use the server's automatic model unless the user or the schema's own guidance points to a specific one. Some dedicated effect models expose WAV output, seeds, negative prompts and several variants per request; those suit games.
 3. Submit independent sounds as a batch, then wait for the jobs. After a timeout, look up the original jobs before resubmitting, to avoid a double charge.
 4. Download into the project's audio folder with meaningful names: `sfx_rifle_fire_close_01.wav`.

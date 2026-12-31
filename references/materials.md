@@ -31,6 +31,10 @@ Choose one density per project: about 512 px/m for third person, 1024 for first 
 - Trim sheets and tileables for architecture, unique bakes for hero props, atlases for small props.
 - Triplanar projection for cliffs and generated meshes: 3x samples, so not everywhere.
 
+## Depth inside a surface
+
+Try a normal map first. **Parallax occlusion** marches a height map in tangent space: 8-32 steps, more at grazing angles, depth 1-4 cm, faded out beyond 10-15 m; edges of the mesh stay flat. **Displacement** moves real vertices and changes the outline, so it needs dense geometry (`procedural-generation.md`).
+
 ## Splatting
 
 Blend 4 (up to 8) terrain layers with a weight map. Height-based blending makes sand fill the cracks between stones:

@@ -4,7 +4,7 @@
 
 Check in this order, and use the first that works:
 
-1. **Local executable, headless.** Repeatable, private and free. Look on PATH, then `C:\Program Files\Blender Foundation\Blender *\blender.exe`, `/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, Snap, Flatpak, Steam. Confirm with `--version`.
+1. **Local executable, headless.** Repeatable, private and free. Look on PATH, then `C:\Program Files\Blender Foundation\Blender *\blender.exe`, `/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, Snap, Flatpak, Steam. Also search the project and its tool folders for a portable copy. Confirm with `--version`.
 2. **Connected Blender tools** driving the user's own Blender. Good for an open scene and viewport screenshots. Inspect the scene before changing it and never clear a user's file.
 3. **Hosted Blender or image-to-3D services**, if connected. These upload content and may cost credits, so ask first. Generated meshes need retopology, scale and UV checks like any other source.
 4. **None.** Write the complete `.py` script, tell the user the one command to run, and use engine primitives or code-built geometry with the final names and dimensions meanwhile. Report the assets as pending. Do not install Blender without permission.
@@ -82,7 +82,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(out / "crate.blend"))
 
 | Asset | Method and what to get right |
 |---|---|
-| Weapon | From side-view proportions; separate magazine, slide or bolt, trigger; empties for muzzle, ejection, grips, sight; high to low bake for first person |
+| Weapon | `blender-weapons.md` and its kit |
 | Building | Modular kit on the grid, openings that fit the capsule and camera, simple collision, interior only if entered |
 | Vehicle | Body, wheels with centered pivots, simple convex collision, origin at ground center |
 | Prop | Reuse materials, one collision hull, breakable version if the game breaks it |
