@@ -1,8 +1,8 @@
 ---
 name: game-creation
-description: Builds new games and improves existing ones across Unreal, Unity, Godot, Three.js, React Three Fiber and custom engines, from inspection to tested result. Covers character locomotion and animation, weapons and combat, enemy AI, cameras, game feel, physics and destruction, lighting and shaders, weather and water, maps and procedural worlds, real 3D assets made in Blender, game audio made with Higgsfield or produced offline without it, and performance. Use it whenever the user wants to make, extend, polish, fix or optimize a game or real-time interactive 3D scene, even if they only describe a symptom ("movement feels floaty", "feet slide", "the gun has no punch", "enemies are dumb", "the map looks empty", "FPS drops when it rains") or ask for one game asset, map, effect or sound. Not for offline film renders, 3D printing or CAD, gamifying a normal app, or game business questions.
+description: Builds new games and improves existing ones across Unreal, Unity, Godot, Three.js, React Three Fiber and custom engines, from inspection to tested result. Covers character locomotion and animation, weapons and combat, enemy AI, cameras, game feel, physics and destruction, lighting and shaders, weather and water, maps and procedural worlds, real 3D assets and weapons modeled in Blender, game audio made with Higgsfield or produced offline without it, and performance. Has STANDARD, PRO and ULTRA quality modes. Use it whenever the user wants to make, extend, polish, fix or optimize a game or real-time interactive 3D scene, even if they only describe a symptom ("movement feels floaty", "feet slide", "the gun has no punch", "enemies are dumb", "the map looks empty", "FPS drops when it rains") or ask for one game asset, map, effect or sound. Not for offline film renders, 3D printing or CAD, gamifying a normal app, or game business questions.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Game Creation
@@ -20,6 +20,10 @@ Work as one coordinated team: architect, gameplay engineer, animator, technical 
 5. **A missing tool changes the route, not the goal.** Verify access, then take the next route: another tool, a bundled script, code-built content, or a precise request to the user.
 6. **Feel before looks, looks before extras.** Input response and stable frame time come first.
 7. **Report only what happened.** Never invent a tool, API, measurement, asset or test. Use the status words in `workflows/quality-assurance.md`.
+
+## Modes
+
+`Activate STANDARD MODE` for ordinary tasks, `Activate PRO MODE` for substantial development, `Activate ULTRA MODE` for maximum quality. Without a command, choose by the task: ULTRA whenever the user asks for maximum quality, realism or professional-level results, PRO for new or connected systems, STANDARD otherwise. Read `references/development-modes.md` for PRO and ULTRA; ULTRA is run by `workflows/ultra-mode.md`. Say which mode is active.
 
 ## Start here
 
@@ -48,7 +52,7 @@ It reports engine, version, pipeline, asset counts and likely systems. Treat it 
 | Goal | Lead | Usually pulls in |
 |---|---|---|
 | Believable movement | character-animation | controller, camera, footsteps |
-| Weapon that feels real | weapon-development | asset production, sound, integration, QA |
+| Weapon that feels real | weapon-development | blender-weapon, sound, integration, QA |
 | Breakable world | destruction | asset production, physics, sound, performance |
 | Weather and mood | lighting-rendering | environment effects, spatial audio, performance |
 | Better enemies | enemy-ai | combat, locomotion, sound |
@@ -84,6 +88,7 @@ For each complaint or system: its workflow, the engine file and the one or two r
 
 | Task | File |
 |---|---|
+| Maximum quality on a whole game or feature | `workflows/ultra-mode.md` |
 | Improve or fix an existing game | `workflows/existing-game.md` |
 | Create a game from nothing | `workflows/new-game.md` |
 | Third-person shooter | `workflows/third-person-shooter.md` |
@@ -91,6 +96,7 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Player movement and controller | `workflows/character-controller.md` |
 | Realistic character animation | `workflows/character-animation.md` |
 | Firearms and other ranged weapons | `workflows/weapon-development.md` |
+| Modeling a weapon | `workflows/blender-weapon.md` |
 | Melee, combos, damage | `workflows/combat.md` |
 | Enemies and NPCs | `workflows/enemy-ai.md` |
 | Gameplay or cinematic camera | `workflows/cinematic-camera.md` |
@@ -104,14 +110,15 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Connecting systems, sync problems | `workflows/system-integration.md` |
 | Testing and proof | `workflows/quality-assurance.md` |
 
-**Engine** (load the one detected): `references/engines/unreal.md`, `references/engines/unity.md`, `references/engines/godot.md`, `references/engines/threejs.md` (also React Three Fiber), `references/engines/custom.md`.
+**Engine** (load the one detected): `references/engines/unreal.md`, `references/engines/unity.md`, `references/engines/godot.md`, `references/engines/threejs.md` (also React Three Fiber), `references/engines/custom.md` (in-house engines and every other framework, such as Babylon.js, PlayCanvas or Bevy).
 
 **Technical references**
 
 | Domain | File |
 |---|---|
+| Quality modes: choice, depth, limits | `references/development-modes.md` |
 | How to choose, conflicts, cheaper substitutes | `references/technique-selection.md` |
-| Facts on 97 techniques; search it, do not read it whole | `references/technique-catalog.md` |
+| Facts on 130 techniques in 15 categories; search it, do not read it whole | `references/technique-catalog.md` |
 | Movement states, clip speeds, finding clips | `references/character-locomotion.md` |
 | IK, blending, warping, ragdoll, cloth | `references/animation.md` |
 | Weapon mechanics, handling and sound layers | `references/weapon-systems.md` |
@@ -120,6 +127,7 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Camera behavior, collision, shake | `references/camera.md` |
 | Rigid bodies, suspension, fracture, buoyancy | `references/physics-destruction.md` |
 | Making, baking and exporting 3D assets | `references/blender-pipeline.md` |
+| Weapon proportions, parts, pivots, materials, faults | `references/blender-weapons.md` |
 | Procedural modeling, terrain, layouts | `references/procedural-generation.md` |
 | PBR, texture maps, decals, splatting | `references/materials.md` |
 | IBL, shadows, tone mapping, volumetrics, post | `references/lighting-rendering.md` |
@@ -131,7 +139,7 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Distance, walls, rooms, echo | `references/spatial-audio.md` |
 | Budgets, profiling, LOD, culling | `references/performance.md` |
 
-**Templates**, for work big enough to benefit: `templates/project-analysis.md`, `templates/implementation-plan.md`, `templates/asset-manifest.md`, `templates/audio-manifest.md`, `templates/test-plan.md`, `templates/final-report.md`. Drop sections that do not apply.
+**Templates**, for work big enough to benefit: `templates/project-analysis.md`, `templates/implementation-plan.md`, `templates/asset-manifest.md`, `templates/audio-manifest.md`, `templates/test-plan.md`, `templates/quality-report.md` (ULTRA gates), `templates/final-report.md`, `templates/release-report.md`. Drop sections that do not apply.
 
 **Bundled tools.** Run these instead of rewriting them; each prints its options with `--help` (after `--` for the Blender ones):
 
@@ -139,8 +147,10 @@ For each complaint or system: its workflow, the engine file and the one or two r
 |---|---|---|
 | `scripts/inspect_project.py` | Python | Detects engine, version, systems |
 | `scripts/synth_sfx.py` | Python + numpy | Renders layered sound effects and loops |
+| `scripts/sfx_master.py` | Python + numpy, scipy | Cuts, layers and masters takes from a recipe; renders room impulse responses |
 | `scripts/audio_qa.py` | Python + numpy | Finds audio faults and duplicates, draws spectrograms, repairs |
 | `scripts/browser_test.mjs` | Node 22+, Chrome or Edge | Plays a web game headless: keys, screenshots, errors, sounds |
+| `scripts/blender_weapon_kit.py` | Blender | Builds a weapon from outlines: parts, wear, bake, pivots, sockets, LOD, export, renders |
 | `scripts/blender_asset.py` | Blender | Validates, makes LODs and collision, exports |
 | `scripts/blender_bake.py` | Blender | Bakes materials or high-poly detail to textures |
 | `scripts/blender_fracture.py` | Blender | Cuts a mesh into breakable pieces |
@@ -162,4 +172,4 @@ Check before calling work finished, as far as they apply:
 
 ## Maintaining this skill
 
-Each fact has one owner file; link to it from elsewhere. Add a technique to its domain reference and one line to the catalog. Add an engine as `references/engines/NAME.md` plus an entry above. For a release, raise `version` in the header, add notes to `CHANGELOG.md`, and run `python scripts/validate_skill.py`, which catches broken references, orphans, duplicated text and version mismatch.
+Each fact has one owner file; link to it from elsewhere. Add a technique to its domain reference and one line to the catalog. Add an engine as `references/engines/NAME.md` plus an entry above. For a release, raise `version` in the header, add notes to `CHANGELOG.md`, and run `python scripts/validate_skill.py`, which catches broken references, orphans, duplicated text, unexplained techniques, unrouted workflows and version mismatch.

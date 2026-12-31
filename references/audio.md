@@ -43,7 +43,7 @@ Mono for positioned sounds, stereo for ambience, music and UI. Short effects unc
 - **Ambience:** a stereo bed, plus randomly spaced positional one-shots, cross-faded between zones over 2-4 s. Weather and vehicles follow continuous parameters.
 - **Space:** attenuation, occlusion, zones and reverb per `spatial-audio.md`.
 
-## Mix
+## Dynamic mix
 
 Buses: Master, with Music, SFX (weapons, impacts, movement), Ambience, UI, Voice. Leave about 6 dB of headroom and a limiter on master. Rough levels under the loudest weapon: impacts -3 to -6 dB, player steps -12 to -18, ambience -18 to -24. Duck music and ambience under speech and explosions by 3-6 dB with quick attack and slow release. Give each family its own frequency area.
 

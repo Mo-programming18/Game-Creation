@@ -1,4 +1,4 @@
-"""Check this skill: frontmatter, file references, orphans, duplicated text.
+"""Check this skill: frontmatter, file references, orphans, duplicated text, catalog, modes, routing.
 
 python validate_skill.py [skill-folder]
 """
@@ -56,6 +56,34 @@ for doc, text in docs.items():
             errors.append(f"duplicate text in {seen[key].name} and {doc.name}: {key[:60]}")
         seen.setdefault(key, doc)
 
-print(f"{len(docs)} documents, {count} references checked")
+# Catalog: every cell filled, and the guide really explains the technique.
+rows = 0
+catalog = root / "references" / "technique-catalog.md"
+for line in docs.get(catalog, "").splitlines():
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    if not line.startswith("|") or cells[0] in ("Technique", "---"):
+        continue
+    rows += 1
+    if len(cells) != 9 or not all(cells):
+        errors.append(f"catalog row incomplete: {cells[0]}")
+        continue
+    guide = (catalog.parent / cells[8].strip("`")).resolve()
+    text = docs.get(guide, "").lower()
+    if not any(w[:6] in text for w in re.findall(r"[a-z]{3,}", cells[0].lower())):
+        errors.append(f"catalog: {cells[0]} is not explained in {cells[8]}")
+stated = re.search(r"(\d+) techniques", docs[main])
+if stated and int(stated[1]) != rows:
+    errors.append(f"SKILL.md says {stated[1]} techniques, the catalog has {rows}")
+
+# Each mode has its command, and every workflow is reachable from SKILL.md itself.
+modes = docs.get(root / "references" / "development-modes.md", "")
+for mode in ("STANDARD", "PRO", "ULTRA"):
+    if f"Activate {mode} MODE" not in docs[main] or f"Activate {mode} MODE" not in modes:
+        errors.append(f"activation command for {mode} is missing")
+for p in (root / "workflows").glob("*.md"):
+    if f"workflows/{p.name}" not in docs[main]:
+        errors.append(f"SKILL.md does not route to workflows/{p.name}")
+
+print(f"{rows} techniques, {len(docs)} documents, {count} references checked")
 print("\n".join(errors) or "OK")
 sys.exit(bool(errors))

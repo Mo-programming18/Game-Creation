@@ -8,7 +8,7 @@ Load: `references/audio.md`, the engine file. Then as needed: `references/higgsf
 4. **Wire events first,** with quick synthesized sounds. Timing problems appear before anything is spent, and the game is never silent.
 5. **Pick a source for each sound** from the table in the reference. Verify access to a tool before planning around it. A tool that is missing, refused or poor sends that sound to the next row, not to the backlog.
 6. **Produce one per family,** place it in the game, judge it in play, adjust, then produce the rest with variations.
-7. **Process and check** all files with the script. Replace those that fail.
+7. **Process** with `scripts/sfx_master.py` and **check** all files with `scripts/audio_qa.py`. Replace those that fail.
 8. **Implement** variation, attenuation, occlusion, zones and tails, voice limits, ducking.
 9. **Mix and test in play** with the list in the reference; replace weak sounds and retest.
 10. Update the manifest status.

@@ -38,4 +38,6 @@ Check that the license allows use inside a distributed game, what credit it asks
 
 ## Process with what is there
 
+`scripts/sfx_master.py` does this for generated, recorded and synthesized takes alike: it cuts takes at silences, aligns layers at their onsets, equalizes, saturates, levels and writes variations from a JSON recipe, so the whole set can be rebuilt. `spaces` renders impulse responses for the profiles in `spatial-audio.md`.
+
 Pitch a sound down 3-7 semitones for size, reverse for a rise, layer two materials for a third, stretch for ambience, convolve for a space. Use ffmpeg or SoX when installed, numpy otherwise, or the engine's own effects at run time, which save files. Two processed copies of one recording are still one sound: use different sources for things the player compares.

@@ -30,7 +30,7 @@ Quaternions for storage and interpolation; take the short path (negate if the do
 
 **Counter rotation:** when the hips turn into strafe direction, rotate spine bones back so the chest still faces the aim, spreading it over 3-4 bones. **Additive lean:** roll from lateral acceleration and pitch from forward acceleration, clamped to 5-12 deg and spring damped.
 
-## IK
+## Inverse kinematics (IK)
 
 - **Two-bone analytic** for arms and legs, with a pole vector that keeps knees and elbows from flipping. CCD or FABRIK for tails and spines.
 - **Foot placement:** cast from above each foot; lower the pelvis by the larger downward offset; move feet; rotate to the surface normal (max 30-40 deg); smooth offsets; fade out in the air.
