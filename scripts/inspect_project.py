@@ -1,6 +1,8 @@
 """Read-only summary of a game project: engine, version, assets, likely systems.
 
-python inspect_project.py <project-root> [--json]
+python inspect_project.py <project-root> [--json] [--all] [--skip name]
+
+Backups, release output and bundled programs are left out, so that the report describes the live project.
 """
 import argparse
 import json
@@ -13,6 +15,18 @@ from pathlib import Path
 SKIP = {".git", "node_modules", "Library", "Temp", "Logs", "obj", "Binaries", "Intermediate",
         "DerivedDataCache", "Saved", ".godot", ".import", "dist", "build", "target",
         ".next", ".venv", "venv", "__pycache__"}
+COPIES = re.compile(r"^(backups?|old|archive[sd]?|release|releases|out|site-packages|play-out)$|\b(backup|before|copy)\b", re.I)
+
+
+LIBRARY = re.compile(r"^(three|babylon|phaser|pixi|howler|cannon|ammo|rapier|jquery|react)[\w.-]*\.(module|core|min|esm|umd|prod)[\w.]*\.js$|\.min\.js$|^((GLTF|DRACO|KTX2|FBX|OBJ|RGBE)Loader|BufferGeometryUtils|SkeletonUtils)\.js$", re.I)  # copied into the project, not written for it
+
+
+def foreign(d, names):
+    """A folder that holds somebody's program rather than this project: a bundled Blender, Python or engine."""
+    n = {x.lower() for x in names}
+    return bool(n & {"blender.exe", "blender", "python.exe", "pyvenv.cfg", "unrealeditor.exe", "unity.exe"}) or "blender-launcher.exe" in n
+
+
 KINDS = {
     "3d models": {".glb", ".gltf", ".fbx", ".obj", ".blend", ".dae", ".usd", ".usdz"},
     "textures": {".png", ".jpg", ".jpeg", ".tga", ".webp", ".ktx2", ".psd", ".exr", ".hdr", ".dds"},
@@ -35,8 +49,8 @@ SYSTEMS = {
     "audio": r"AudioSource|AudioStreamPlayer|PositionalAudio|new Audio\(|AudioContext|MetaSound|howler|PlaySound",
     "input": r"InputAction|EnhancedInput|Input\.Get|Input\.is_action|addEventListener\(\s*['\"]key|Gamepad",
     "post": r"EffectComposer|PostProcess|WorldEnvironment|VolumeProfile|toneMapping",
-    "weapons": r"\breload\w*\(|muzzle|fireRate",
-    "ai": r"NavMesh|NavigationAgent|BehaviorTree|AIController",
+    "weapons": r"\breload\w*\(|muzzle|fireRate|\brpm\b|\brecoil\b|\bshoot\w*\(",
+    "ai": r"NavMesh|NavigationAgent|BehaviorTree|AIController|['\"](patrol|investigate|chase)['\"]",
 }
 
 NAMES = {  # small projects reveal a system by file name rather than by engine classes
@@ -125,17 +139,25 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("root")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--all", action="store_true", help="include backups, releases and bundled programs")
+    p.add_argument("--skip", action="append", default=[], help="another folder name to leave out")
     a = p.parse_args()
     root = Path(a.root).resolve()
     if not root.is_dir():
         sys.exit(f"Not a folder: {root}")
 
-    files = []
+    files, left_out = [], []
     for d, dirs, names in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in SKIP]
+        if not a.all and Path(d) != root and foreign(d, names):
+            left_out.append(Path(d).relative_to(root).as_posix())
+            dirs[:] = []
+            continue
+        drop = [x for x in dirs if x in a.skip or (not a.all and COPIES.search(x))]
+        left_out += [Path(d, x).relative_to(root).as_posix() for x in drop]
+        dirs[:] = [x for x in dirs if x not in SKIP and x not in drop]
         files += [Path(d, n) for n in names]
     assets, sizes, langs, systems = Counter(), Counter(), Counter(), defaultdict(list)
-    big = []
+    big, libraries = [], 0
     for f in files:
         ext = f.suffix.lower()
         try:
@@ -150,17 +172,20 @@ def main():
                     big.append((size, f.relative_to(root).as_posix()))
         if ext in CODE:
             langs[ext] += 1
+            if LIBRARY.search(f.name) or {"vendor", "third_party", "jsm"} & {x.lower() for x in f.relative_to(root).parts[:-1]} and ext in {".js", ".mjs"}:
+                libraries += 1
+                continue
             text = read(f)
             for name, pat in SYSTEMS.items():
                 if re.search(pat, text) or (name in NAMES and re.search(NAMES[name], f.stem, re.I)):
                     systems[name].append(f.relative_to(root).as_posix())
     out = {
         "root": str(root), "file_count": len(files), "engines": detect(root, files),
-        "code_files": dict(langs.most_common()),
+        "code_files": dict(langs.most_common()), "library_files": libraries,
         "assets": {k: {"count": n, "mb": round(sizes[k] / 1e6, 1)} for k, n in assets.items()},
         "likely_systems": {k: systems.get(k, [])[:8] for k in SYSTEMS},
         "files_over_20mb": [f"{n} ({s / 1e6:.0f} MB)" for s, n in sorted(big, reverse=True)[:10]],
-        "has_git": (root / ".git").exists(),
+        "has_git": (root / ".git").exists(), "left_out": left_out,
     }
     if a.json:
         print(json.dumps(out, indent=2))
@@ -177,13 +202,17 @@ def main():
         if e.get("scripts"):
             print("  scripts: " + ", ".join(e["scripts"]))
         print(f"  load: {e['reference']}")
-    print("Code: " + (", ".join(f"{k} x{v}" for k, v in out["code_files"].items()) or "none"))
+    print("Code: " + (", ".join(f"{k} x{v}" for k, v in out["code_files"].items()) or "none") + (f" ({libraries} are copied libraries, not searched)" if libraries else ""))
     print("Assets: " + (", ".join(f"{k} {v['count']} ({v['mb']} MB)" for k, v in out["assets"].items()) or "none"))
     print("Likely systems (keyword matches; open the files to confirm):")
     for k, v in out["likely_systems"].items():
         print(f"  {k:11} " + (", ".join(v) if v else "no match"))
     for b in out["files_over_20mb"]:
         print(f"Large file: {b}")
+    if left_out:
+        print("Left out as copies or bundled programs (--all includes them): " + ", ".join(left_out[:12]))
+    if len(out["engines"]) > 1:
+        print("More than one project was found. Decide which one is live before reading further.")
 
 
 main()

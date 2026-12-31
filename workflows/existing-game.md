@@ -1,6 +1,8 @@
 # Workflow: Improve an Existing Game
 
-In ULTRA MODE follow `workflows/ultra-mode.md` and use this file for steps 1 to 4.
+For a single fault use `workflows/bug-fix.md`.
+
+In ULTRA MODE `workflows/ultra-mode.md` leads; take steps 2 (map), 5 (decide per system) and 6 (one at a time) from here.
 
 Load: the engine file, plus the references for the systems you will touch.
 

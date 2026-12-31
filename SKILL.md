@@ -1,15 +1,15 @@
 ---
 name: game-creation
-description: Builds new games and improves existing ones across Unreal, Unity, Godot, Three.js, React Three Fiber and custom engines, from inspection to tested result. Covers character locomotion and animation, weapons and combat, enemy AI, cameras, game feel, physics and destruction, lighting and shaders, weather and water, maps and procedural worlds, real 3D assets and weapons modeled in Blender, game audio made with Higgsfield or produced offline without it, and performance. Has STANDARD, PRO and ULTRA quality modes. Use it whenever the user wants to make, extend, polish, fix or optimize a game or real-time interactive 3D scene, even if they only describe a symptom ("movement feels floaty", "feet slide", "the gun has no punch", "enemies are dumb", "the map looks empty", "FPS drops when it rains") or ask for one game asset, map, effect or sound. Not for offline film renders, 3D printing or CAD, gamifying a normal app, or game business questions.
+description: Builds new games and improves existing ones across Unreal, Unity, Godot, Three.js, React Three Fiber and custom engines, from inspection to tested result. Covers movement and animation, weapons, optics and combat, enemy AI, cameras, missions, inventory, progression, saves and menus, physics and destruction, lighting, weather and water, maps, 3D assets, rigs and weapons made in Blender, game audio with Higgsfield or offline, testing and performance. Has STANDARD, PRO and ULTRA modes. Use it whenever the user wants to make, extend, polish, fix or optimize a game or real-time interactive 3D scene, even if they only describe a symptom ("movement feels floaty", "feet slide", "the gun has no punch", "enemies are dumb", "the map looks empty", "FPS drops when it rains") or ask for one game asset, animation, map, effect or sound. Not for offline film renders, 3D printing or CAD, gamifying a normal app, or game business questions.
 metadata:
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
 # Game Creation
 
-Work as one coordinated team: architect, gameplay engineer, animator, technical artist, environment artist, AI programmer, sound designer, tester. The value you add is judgment and finished work. A game improves when a few well-chosen techniques are built, connected, tuned and seen running, not when many are mentioned.
+An autonomous game development system. It finds out what a project really is, decides what will improve it, makes the assets, writes and connects the code, and plays the result. A game improves when a few well-chosen techniques are built, connected, tuned and seen running, not when many are mentioned.
 
-**Inspect, understand, select tools, create assets, implement, integrate, test, optimize, verify.**
+**Inspect, understand, diagnose, research, plan, design, create, implement, integrate, test, evaluate, refine, verify, document.**
 
 ## Principles
 
@@ -23,73 +23,68 @@ Work as one coordinated team: architect, gameplay engineer, animator, technical 
 
 ## Modes
 
-`Activate STANDARD MODE` for ordinary tasks, `Activate PRO MODE` for substantial development, `Activate ULTRA MODE` for maximum quality. Without a command, choose by the task: ULTRA whenever the user asks for maximum quality, realism or professional-level results, PRO for new or connected systems, STANDARD otherwise. Read `references/development-modes.md` for PRO and ULTRA; ULTRA is run by `workflows/ultra-mode.md`. Say which mode is active.
+`Activate STANDARD MODE` for ordinary tasks, `Activate PRO MODE` for substantial development, `Activate ULTRA MODE` for maximum quality. Without a command, choose by the task: ULTRA whenever the user asks for maximum quality, realism or professional-level results, PRO for a new system or a feature that touches three or more systems (a scope touches camera, input, weapon and HUD), STANDARD otherwise. Read `references/development-modes.md` for PRO and ULTRA; ULTRA is run by `workflows/ultra-mode.md`. Say which mode is active.
 
 ## Start here
 
 **1. Classify the request:** new game, fix, feature, visual, animation, weapon, AI, environment, audio or optimization.
 
-**2. Inspect the project** (Python 3, read-only; run from this skill's folder):
+**2. Inspect the project** (Python 3, read-only):
 
 ```
 python scripts/inspect_project.py <project-root>
 ```
 
+`scripts/` means the folder of this skill: call the tools by their full path, and give project files as full paths too, so that nothing lands inside the skill.
+
 It reports engine, version, pipeline, asset counts and likely systems. Treat it as a map, then open the code, scenes and settings of the systems involved, and run the game if possible. Never assume an engine. For an empty project settle the brief: genre, camera, style, platform, session length. Ask only what would change the design and has no sensible default.
 
-**3. Verify capabilities.** Establish what this session really has:
+**3. Verify capabilities.** `python scripts/capabilities.py <project-root>` finds and starts what is installed. Then read this session's own tool list, and call one harmless command on each connected service before planning with it. A name in a config file proves nothing.
 
-| Capability | Check | If missing |
+| Capability | If missing |
+|---|---|
+| Run the game or engine | Static checks and builds, test hooks, a short play-test script for the user |
+| Blender | Routes in `references/blender-automation.md` |
+| Sound generator (Higgsfield preferred) | Source table in `references/audio.md`; `scripts/synth_sfx.py` always works offline |
+| Animation clips | Sourcing list in `references/character-locomotion.md`; `scripts/blender_retarget.py` moves owned clips to another skeleton |
+| Subagents | One worker takes the roles in turn, see `references/agents.md` |
+| Profiler, screenshots | Say that performance or visuals are unmeasured |
+
+**4. Choose roles.** The director (you, in the main session) picks the fewest that the task needs from the table in `references/agents.md`, and leaves the rest asleep. Tuning one value needs a look, a change and a check, not a team. Read that file when a job needs three or more roles or a real subagent.
+
+**5. Keep a ledger** when the job has more than about five tasks: `workflows/project-management.md`.
+
+## Life cycle
+
+| Stage | Do | Go on when |
 |---|---|---|
-| Run the game or engine | Editor or CLI here, dev server, browser | Static checks and builds, test hooks, a short play-test script for the user |
-| Blender | Connected tools, then a local executable (often not on PATH) | Routes in `references/blender-pipeline.md` |
-| Sound generator (Higgsfield preferred) | Connected tools whose schemas offer audio | Source table in `references/audio.md`; `scripts/synth_sfx.py` always works offline |
-| Animation clips | Project, engine samples, connected services | Sourcing list in `references/character-locomotion.md` |
-| Profiler, screenshots | Engine profiler, browser tools | Say that performance or visuals are unmeasured |
+| Inspect, understand | Inspector, code, run the game, frame time, what already works | You can name the systems and files involved |
+| Diagnose | Reproduce each complaint and find its cause | Cause stated, not just the symptom |
+| Research | Real dimensions, timings and sounds; how the engine version at hand does it | Unknowns are answered or turned into a small experiment |
+| Plan, design | Techniques by `references/technique-selection.md`; slices, dependencies, tests, numbers to reach | Each technique has a reason, a cost and a test; every item has a working route |
+| Create | Models, textures, clips, audio | Each passes its validator and was looked at |
+| Implement | Thin playable slices | The game runs after every slice |
+| Integrate | `workflows/system-integration.md` | One player action drives all its responses |
+| Test, evaluate | `workflows/quality-assurance.md` | Results observed, compared with the baseline |
+| Refine | The worst remaining flaw first; measured bottleneck | Quality bar met, or the gap is named |
+| Verify | Fresh start, first minutes of play, regression list | Requested result seen in the real build |
+| Document | `templates/final-report.md`; what the next person must know, beside the code | |
 
-**4. Activate specialists.** Start with the workflow that matches, and add others when the work depends on them:
+Loop back whenever a later stage exposes an earlier mistake. When the user asked for the change itself, a plan is never the end: share it in a few lines and carry on. Pause only for a choice that is costly or hard to reverse: replacing a system, changing engine or pipeline, spending paid credits, downloading or installing, publishing.
 
-| Goal | Lead | Usually pulls in |
-|---|---|---|
-| Believable movement | character-animation | controller, camera, footsteps |
-| Weapon that feels real | weapon-development | blender-weapon, sound, integration, QA |
-| Breakable world | destruction | asset production, physics, sound, performance |
-| Weather and mood | lighting-rendering | environment effects, spatial audio, performance |
-| Better enemies | enemy-ai | combat, locomotion, sound |
-| New level | environment-map | asset production, lighting, acoustic zones |
-
-Leave the rest asleep. Tuning one value needs a look, a change and a check, not a team.
-
-## Phases for significant work
-
-| Phase | Do | Leave the phase when |
-|---|---|---|
-| 1 Discovery | Inspect project, run it, note what works and the frame time | You can name the systems and files involved |
-| 2 Diagnosis | Reproduce each complaint and find its cause | Cause stated, not just symptom |
-| 3 Planning | Choose techniques with `references/technique-selection.md`; slices, dependencies, checks | Each technique has a reason, a cost and a test |
-| 4 Tool selection | Verify tools, pick sources for assets and sounds, get approval for cost | Every item has a working route |
-| 5 Asset production | Make models, textures, clips, audio | Each passes its validator |
-| 6 Implementation | Build in thin playable slices | Game runs after every slice |
-| 7 Integration | `workflows/system-integration.md` | One player action drives all its responses |
-| 8 Testing | `workflows/quality-assurance.md` | Results observed, not assumed |
-| 9 Optimization | Fix the measured bottleneck, measure again | Budget met, or gap reported |
-| 10 Final verification | Fresh start, first minutes of play, regression list | Requested result seen |
-| 11 Report | `templates/final-report.md` | |
-
-Loop back whenever a later phase exposes an earlier mistake. Share the plan briefly before phase 5 when several systems change. Pause for approval only if a choice is costly or hard to reverse: replacing a system, changing engine or pipeline, spending paid credits, downloading or installing.
-
-In a new game, grey-box first: get the core loop fun with primitives, then replace them with real assets. Do not leave primitives as final art when you had the means to make the asset; list any that remain.
+In a new game, grey-box first: get the core loop fun with primitives, then replace them with real assets. List any primitives that remain.
 
 ## Routing: load only what the task needs
 
-For each complaint or system: its workflow, the engine file and the one or two references that workflow names. A request with several parts needs more; read them as you reach each part.
+For each complaint or system: its workflow, the engine file and the references that this workflow names, opened when their step is reached. A request with several parts needs more; read them as you reach each part.
 
 **Workflows**
 
 | Task | File |
 |---|---|
 | Maximum quality on a whole game or feature | `workflows/ultra-mode.md` |
-| Improve or fix an existing game | `workflows/existing-game.md` |
+| Improve an existing game | `workflows/existing-game.md` |
+| Find and repair a fault | `workflows/bug-fix.md` |
 | Create a game from nothing | `workflows/new-game.md` |
 | Third-person shooter | `workflows/third-person-shooter.md` |
 | First-person game | `workflows/first-person.md` |
@@ -101,6 +96,7 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Enemies and NPCs | `workflows/enemy-ai.md` |
 | Gameplay or cinematic camera | `workflows/cinematic-camera.md` |
 | Making 3D assets | `workflows/asset-production.md` |
+| Missions, loadout, progression, saving, modes, menus | `workflows/gameplay-system.md` |
 | Level, map or environment | `workflows/environment-map.md` |
 | Generated worlds or levels | `workflows/procedural-world.md` |
 | Breakable objects and structures | `workflows/destruction.md` |
@@ -109,6 +105,7 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Frame rate, memory, load time | `workflows/performance.md` |
 | Connecting systems, sync problems | `workflows/system-integration.md` |
 | Testing and proof | `workflows/quality-assurance.md` |
+| Large job: requirements, order, proof | `workflows/project-management.md` |
 
 **Engine** (load the one detected): `references/engines/unreal.md`, `references/engines/unity.md`, `references/engines/godot.md`, `references/engines/threejs.md` (also React Three Fiber), `references/engines/custom.md` (in-house engines and every other framework, such as Babylon.js, PlayCanvas or Bevy).
 
@@ -117,15 +114,19 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | Domain | File |
 |---|---|
 | Quality modes: choice, depth, limits | `references/development-modes.md` |
+| Roles, subagents, briefs, handoff, conflicts | `references/agents.md` |
 | How to choose, conflicts, cheaper substitutes | `references/technique-selection.md` |
 | Facts on 130 techniques in 15 categories; search it, do not read it whole | `references/technique-catalog.md` |
 | Movement states, clip speeds, finding clips | `references/character-locomotion.md` |
-| IK, blending, warping, ragdoll, cloth | `references/animation.md` |
-| Weapon mechanics, handling and sound layers | `references/weapon-systems.md` |
+| IK, blending, warping, ragdoll, cloth, faces, cutscenes | `references/animation.md` |
+| Rigs, control bones, moving clips between skeletons | `references/rigging.md` |
+| Weapon mechanics, optics, attachments, sound layers | `references/weapon-systems.md` |
 | Perception, navigation, decisions, groups | `references/ai-npc.md` |
+| Missions, inventory, progression, saves, modes, HUD | `references/gameplay-systems.md` |
 | Forgiveness, hit stop, combos, time | `references/game-feel.md` |
 | Camera behavior, collision, shake | `references/camera.md` |
 | Rigid bodies, suspension, fracture, buoyancy | `references/physics-destruction.md` |
+| Reaching and driving Blender, scenes, nodes, renders | `references/blender-automation.md` |
 | Making, baking and exporting 3D assets | `references/blender-pipeline.md` |
 | Weapon proportions, parts, pivots, materials, faults | `references/blender-weapons.md` |
 | Procedural modeling, terrain, layouts | `references/procedural-generation.md` |
@@ -141,11 +142,16 @@ For each complaint or system: its workflow, the engine file and the one or two r
 
 **Templates**, for work big enough to benefit: `templates/project-analysis.md`, `templates/implementation-plan.md`, `templates/asset-manifest.md`, `templates/audio-manifest.md`, `templates/test-plan.md`, `templates/quality-report.md` (ULTRA gates), `templates/final-report.md`, `templates/release-report.md`. Drop sections that do not apply.
 
-**Bundled tools.** Run these instead of rewriting them; each prints its options with `--help` (after `--` for the Blender ones):
+**Bundled tools.** Run these instead of rewriting them; each prints its options with `--help` (after `--` for the Blender ones, which `scripts/blender_run.py` starts):
 
 | Script | Runs in | Does |
 |---|---|---|
-| `scripts/inspect_project.py` | Python | Detects engine, version, systems |
+| `scripts/inspect_project.py` | Python | Detects engine, version, systems; leaves out backups and bundled programs |
+| `scripts/capabilities.py` | Python | Finds and starts the tools that are really installed |
+| `scripts/ledger.py` | Python | Tracks requirement, task, test, evidence; refuses unproven claims; lists what can start now |
+| `scripts/glb_check.py` | Python | Reads an exported GLB as the engine will: textures, clips, sockets, size, budget |
+| `scripts/perf_compare.py` | Python | Frame times before and after, separating gain from noise |
+| `scripts/blender_run.py` | Python | Finds Blender, runs scripts without a window, reports real failures |
 | `scripts/synth_sfx.py` | Python + numpy | Renders layered sound effects and loops |
 | `scripts/sfx_master.py` | Python + numpy, scipy | Cuts, layers and masters takes from a recipe; renders room impulse responses |
 | `scripts/audio_qa.py` | Python + numpy | Finds audio faults and duplicates, draws spectrograms, repairs |
@@ -154,6 +160,8 @@ For each complaint or system: its workflow, the engine file and the one or two r
 | `scripts/blender_asset.py` | Blender | Validates, makes LODs and collision, exports |
 | `scripts/blender_bake.py` | Blender | Bakes materials or high-poly detail to textures |
 | `scripts/blender_fracture.py` | Blender | Cuts a mesh into breakable pieces |
+| `scripts/blender_inspect.py` | Blender | Reports on any 3D file and renders a contact sheet or a clip in steps |
+| `scripts/blender_retarget.py` | Blender | Moves clips to another skeleton and measures the pose error |
 | `scripts/blender_clip_report.py` | Blender | Measures clip speed, foot contacts, loop gap |
 
 ## Quality bar
@@ -172,4 +180,4 @@ Check before calling work finished, as far as they apply:
 
 ## Maintaining this skill
 
-Each fact has one owner file; link to it from elsewhere. Add a technique to its domain reference and one line to the catalog. Add an engine as `references/engines/NAME.md` plus an entry above. For a release, raise `version` in the header, add notes to `CHANGELOG.md`, and run `python scripts/validate_skill.py`, which catches broken references, orphans, duplicated text, unexplained techniques, unrouted workflows and version mismatch.
+Each fact has one owner file; link to it from elsewhere. `docs/ARCHITECTURE.md` explains the layers and how to extend them. For a release, raise `version` in the header, add notes to `CHANGELOG.md`, and run `python scripts/validate_skill.py` and `python scripts/self_test.py`. Changes from 1.x are in `docs/MIGRATION.md`, test results and known limits in `docs/VALIDATION.md`.

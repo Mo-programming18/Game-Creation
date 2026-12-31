@@ -50,7 +50,8 @@ Order-of-magnitude starting points; the measured frame time decides. Virtualized
 7. Pool projectiles, effects, decals and sounds. Avoid per-frame allocation.
 8. Stagger AI and perception over frames; use spatial grids rather than all-pairs checks.
 9. Physics: fewer active bodies, simpler shapes, sleeping, tight layer matrix.
-10. Loading: stream asynchronously, compress textures and geometry, precompile shaders, show the playable part first.
+10. **Streaming** for worlds that do not fit: cells of 50-150 m, load ahead by speed and direction, keep a margin so that a border does not load and unload, spread uploads over frames (2 ms at most), keep a low version always present, and move doors, lifts or corners to where a wait can hide.
+11. Loading: stream asynchronously, compress textures and geometry, precompile shaders, show the playable part first.
 
 ## Stutter on first use
 
@@ -64,8 +65,31 @@ A steady average with single frames of 50-300 ms usually means something is prep
 
 Test with a scripted firefight that changes weapons, breaks things and kills, not with a walk. Note which event came just before each slow frame. Test with an empty cache too, as on a player's first start.
 
+## Slower with every load
+
+A level that stutters or grows only from the second load on is not fully gone. Load it five times and write down after each: memory, geometries and textures (in Three.js `renderer.info.memory`), scene objects, physics bodies, event listeners, audio nodes. What rises each time is the leak. Usual owners: listeners and timers without removal, materials and render targets that nobody disposed, physics worlds, a cache keyed by object instead of by name, callbacks that hold the old scene. A level needs one place that frees everything it created, and a test that loads it ten times and compares the counts.
+
+## Recording frame times
+
+`scripts/perf_compare.py` reads JSON lists of milliseconds. Record real time between frames during a scripted route, on the graphics card that players use:
+
+| Engine | How |
+|---|---|
+| Web | `scripts/browser_test.mjs --frames times.json`, which prints the card in use; or the loop below in the page |
+| Unity | `Time.unscaledDeltaTime * 1000` per frame in a development build, or Profile Analyzer |
+| Unreal | `stat startfile`, or CSV profiler: column `FrameTime` |
+| Godot | `Time.get_ticks_usec()` differences in `_process` |
+
+```js
+const t = []; let last = 0;
+const step = now => { if (last) t.push(now - last); last = now; t.length < 1800 ? requestAnimationFrame(step) : console.log(JSON.stringify(t)); };
+requestAnimationFrame(step);
+```
+
 ## Quality settings
 
 Provide presets when hardware varies: resolution scale, shadows, effects, view distance, post. Never tie gameplay (visibility, physics rate, input) to them.
+
+Compare runs with `scripts/perf_compare.py`: three runs each of the same scripted route, before and after. One run proves nothing, and a display at 60 Hz hides gains in the median.
 
 Protect input latency: a stable 60 with simpler effects beats an uneven 80. After each optimization check that nothing visible or playable broke.

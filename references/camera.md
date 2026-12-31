@@ -30,7 +30,7 @@ Most jitter comes from updating the camera and target on different clocks. With 
 
 ## Collision
 
-Sphere-cast from the pivot to the desired position with radius slightly larger than the near-plane corner distance (0.2-0.3 m). Pull in immediately; ease out over 0.3-0.5 s. Ignore the player and small props. If the boom falls below about 0.6 m, fade the character. Also start the pivot-to-shoulder offset with a cast, or the shoulder position itself can end up inside a wall.
+Sphere-cast from the pivot to the desired position with radius slightly larger than the near-plane corner distance (0.2-0.3 m). Pull in immediately; ease out over 0.3-0.5 s. Ignore the player and small props. If the boom falls below about 0.6 m, fade the character. Also start the pivot-to-shoulder offset with a cast, or the shoulder position itself can end up inside a wall. The way into a scope needs a cast of its own: see "Optics and attachments" in `references/weapon-systems.md`.
 
 ## Shake
 

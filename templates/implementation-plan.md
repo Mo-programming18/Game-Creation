@@ -11,8 +11,8 @@
 
 ## Work slices
 
-| # | Slice (playable at the end) | Files or systems | Depends on |
-|---|---|---|---|
+| # | Slice (playable at the end) | Role | Files or systems | Depends on | Test |
+|---|---|---|---|---|---|
 
 **Tools verified in this session:** and the fallback for each missing one
 **Assets needed:** see the asset manifest. **Sounds needed:** see the audio manifest, with estimated credits.

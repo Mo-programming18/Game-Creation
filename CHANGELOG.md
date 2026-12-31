@@ -1,5 +1,40 @@
 # Release Notes
 
+
+## game-creation v2.0.0 — Autonomous Game Development System
+
+Tag: `v2.0.0`. Built on 1.2.0; all its commands, files and scripts keep working. What moved and why: `docs/MIGRATION.md`. Structure: `docs/ARCHITECTURE.md`. Results and known limits: `docs/VALIDATION.md`.
+
+### Finds out before it acts
+- `capabilities.py` finds and starts what is installed, also when it is not on PATH.
+- The inspector leaves out backups, releases and bundled programs, and warns when several projects remain.
+
+### Works in roles
+- Twelve roles with duties, outputs and modules; a table that says who is needed and who stays asleep; briefs, handoff record, one editor per shared file, rules for conflicts and acceptance.
+- States openly whether subagents ran or one worker took the roles in turn.
+
+### Blender as a production line
+- Own module for connected tools, headless runs, scenes, lights, cameras, Geometry Nodes and renders.
+- `blender_run.py` runs scripts and reports real failures; `blender_inspect.py` shows what is in any 3D file; `glb_check.py` reads the export as the engine will.
+- Rigging module, and `blender_retarget.py`, which moves clips between skeletons and measures the pose error during playback.
+
+### New knowledge
+- Scopes and attachments in third person, suppression, noise investigation, flanking in pairs, slides, dodges, faces, cutscenes, streaming, day cycle, connected systems.
+- Module for missions, loadout, progression, saves, modes, menus and statistics.
+- Workflows for repairing faults, for gameplay systems and for larger jobs.
+
+### Proof
+- `ledger.py` links requirement, task, test and evidence, and refuses "verified" without them.
+- `perf_compare.py` separates a gain from noise over several runs.
+- `self_test.py` tests the tools on cases with known answers and runs the recipes printed in the documents.
+- `browser_test.mjs` waits until the game is ready (`--ready`), names the graphics card, and records frame times that include the card's work (`--frames`).
+
+### Fixed while validating on a trial game
+- A walk made from the rigging recipe froze for one frame in every cycle; the recipe now starts at frame 0 and `glb_check.py` reports such clips.
+- `blender_asset.py` refused the engine name `threejs` that the other files use.
+- The inspector counted copied libraries as systems of the game; `blender_inspect.py` counted the importer's helper mesh.
+- Scope advice: the camera can cut through a corner on its way to the eye although both ends are free.
+
 ## game-creation v1.2.0 — ULTRA MODE: Maximum Quality & Autonomous Game Development
 
 Tag: `v1.2.0-ultra-mode`. An in-place upgrade; every file of v1.1 keeps its name and purpose.

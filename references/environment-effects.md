@@ -47,7 +47,7 @@ Sequence: distant rumble, wind gusts, light drops, heavy rain, lightning. Each s
 
 - Fog, tone, golden hour, lightning flashes and shafts: `lighting-rendering.md`.
 - Wind: one vector plus gust noise moving through world space, shared by foliage, cloth, particles, water and audio.
-- Time of day: animate sun angle, color, exposure, fog and ambience along authored curves with keys at dawn, noon, dusk and night. Refresh probes sparsely, not per frame.
+- Time of day: animate sun angle, color, exposure, fog and ambience along authored curves with keys at dawn, noon, dusk and night. Refresh probes sparsely, not per frame. A day in 20-40 minutes reads well; freeze it where a mission needs one light. Connect the clock to what it changes in play: enemy sight range, lamps, patrols, ambience. Baked light cannot follow the sun: bake two or three times of day and blend, or keep sun and sky live and bake only bounce.
 
 ## Transitions
 

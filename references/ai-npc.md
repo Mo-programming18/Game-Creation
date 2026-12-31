@@ -35,8 +35,11 @@ Separate *what is true* from *what the agent knows*. Each agent keeps a memory: 
 
 - **Attack tokens:** 1-3 attackers act at once; others reposition, taunt, threaten. Prevents unfair pile-ups and looks organized.
 - **Position scoring:** distance to preferred range, line of fire, cover quality against the player, distance to allies, travel exposure. Evaluate 8-20 candidate points at 1-2 Hz.
+- **Suppression:** rounds passing within about 1.5 m or striking cover raise a value that fades in 2-4 s. Above a threshold the agent stays down, shoots less accurately, or falls back. It makes covering fire useful for both sides. Personality sets the threshold.
+- **Investigation:** a noise gives a place with an error that grows with distance, not the player's position. One agent goes, a partner covers, the rest stay alert. They look at the spot, check two or three hiding places nearby, and return by another way.
 - **Fairness:** first shots miss near the player, accuracy rises with exposure time, no hits from off-screen without warning, telegraph 400-800 ms for heavy attacks.
 - **Roles** (rusher, shooter, flanker, support) create combinations from simple agents.
+- **Flanking as a pair:** one keeps the player busy from cover while another takes a route outside the player's view; swap when the first reloads. Only start when both have a path, and say it aloud.
 - **Group:** a shared blackboard for last known position, tokens and claimed cover. Barks announce intent ("reloading", "flank left").
 - Difficulty changes reaction, accuracy, aggression and token count before health.
 

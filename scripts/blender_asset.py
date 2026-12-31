@@ -20,7 +20,7 @@ def parse():
     p = argparse.ArgumentParser(prog="blender_asset.py")
     p.add_argument("--input", required=True, help=".blend .glb .gltf .fbx .obj")
     p.add_argument("--output", required=True, help=".glb .gltf .fbx")
-    p.add_argument("--engine", default="generic",
+    p.add_argument("--engine", default="generic", type=lambda s: {"threejs": "three", "three.js": "three", "r3f": "three", "custom": "generic"}.get(s.lower(), s.lower()),
                    choices=["unreal", "unity", "godot", "three", "generic"])
     p.add_argument("--lods", default="", help="triangle ratios, e.g. 0.5,0.25")
     p.add_argument("--collision", default="none", choices=["none", "convex", "box"])
