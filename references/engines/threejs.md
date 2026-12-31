@@ -1,0 +1,58 @@
+# Three.js and React Three Fiber
+
+Check `package.json` for the exact `three` release, since APIs move between revisions, plus the helpers (`@react-three/fiber`, `drei`, `rapier`, `cannon-es`, `postprocessing`). Use what is installed before adding dependencies. Fiber 8 goes with React 18, Fiber 9 with React 19.
+
+## Conventions
+
+Meters, Y up, right-handed; cameras look down -Z, glTF models face +Z. Normal maps +Y.
+
+## Setup that prevents most visual problems
+
+```js
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; // or AgXToneMapping
+renderer.shadowMap.enabled = true;
+colorTexture.colorSpace = THREE.SRGBColorSpace;     // color maps only
+scene.environment = pmremTexture;                   // IBL
+```
+
+With an `EffectComposer`, tone mapping and output conversion occur once in the final pass (`OutputPass`, or the ToneMapping effect of `postprocessing`). Clamp the frame delta (max 0.1 s) so returning to the tab does not launch the player.
+
+## Feature mapping
+
+| Need | Use |
+|---|---|
+| Physics | Rapier (`@dimforge/rapier3d-compat`, `@react-three/rapier`) with a fixed-step accumulator |
+| Controller | Rapier `KinematicCharacterController`, or capsule vs. octree or BVH |
+| Fast raycasts | `three-mesh-bvh` |
+| Animation | `AnimationMixer`, `crossFadeTo`, additive clips; write inertialization and IK on bones after `mixer.update` |
+| Clone skinned models | `SkeletonUtils.clone`, not `.clone()` |
+| Instancing | `InstancedMesh`, `BatchedMesh`; call `computeBoundingSphere()` after moving instances |
+| Particles | Shader-animated `Points` or instanced quads; ping-pong textures in WebGL2, compute with WebGPU |
+| Shaders | `onBeforeCompile` or `ShaderMaterial` in WebGL; TSL node materials for `WebGPURenderer`. They are not interchangeable |
+| Reflections, sky, water | Examples `Reflector`, `Sky`, `Water` |
+| Fog, volumetrics | `FogExp2`; screen-space rays or cones in place of true volumetrics |
+| LOD | `THREE.LOD`, drei `Detailed` |
+| Audio | `AudioListener`, `PositionalAudio`; the context must be resumed from a user gesture |
+
+WebGPU: feature-detect and keep a WebGL2 path unless the user accepts limited reach. Compute is unavailable in the fallback.
+
+## React Three Fiber
+
+- Per-frame changes go through refs in `useFrame`, never React state. Read stores with `getState()` inside the loop.
+- Create geometries, materials and vectors once (`useMemo`, module scope).
+- `useGLTF` caches a shared scene: clone it to place twice. Preload and wrap in `Suspense`.
+- Control order with a single system component, or `useFrame` priorities; a positive priority takes over rendering.
+- Unmounting disposes declared objects; objects made by hand you dispose of.
+
+## Assets
+
+GLB with Draco or Meshopt geometry and KTX2 textures; set up the matching decoders. `npx gltf-transform optimize in.glb out.glb` is convenient, but verify that it kept node names, LODs and collision nodes, since it may join or prune them. Hide `COL_` nodes and build colliders from them.
+
+## Pitfalls and profiling
+
+- Dispose geometries, materials and textures on level change; watch `renderer.info.memory`.
+- Resize must update the camera, renderer and composer.
+- Compile ahead with `renderer.compileAsync`.
+- Tools: `renderer.info.render`, stats-gl, Spector.js, browser performance panel. Headless browsers usually use software rendering, so frame rates there say nothing about real hardware.
+- Verify in a real browser: console errors, screenshot at key moments, simulated input. Expose a small debug hook (`window.__game`) in development to set state and read positions.

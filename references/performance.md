@@ -1,0 +1,59 @@
+# Performance
+
+## Method
+
+Measure, find the limit, change one thing, measure again. Test on target hardware in a release build at the worst reproducible spot. Without that, report results as estimates.
+
+| Target | Frame | Practical budget |
+|---|---|---|
+| 30 fps | 33.3 ms | about 28 ms |
+| 60 fps | 16.7 ms | about 14 ms |
+| 90 fps VR | 11.1 ms | about 9 ms |
+| 120 fps | 8.3 ms | about 7 ms |
+
+Track the 1 percent low and worst frame, not just the average: players feel spikes.
+
+## Which side is the limit?
+
+Lower the resolution to half. Much faster means GPU pixel cost. No change means CPU, vertex or draw-call cost. Vsync can hide both, so disable it while testing.
+
+| Limit | Look at |
+|---|---|
+| CPU game thread | Per-frame scripts, allocations and GC, pathfinding, physics, animation |
+| CPU render | Draw calls, state changes, culling, skinned meshes |
+| GPU vertex | Triangle count, shadow passes, missing LODs |
+| GPU pixel | Resolution, overdraw, shader cost, shadows, post |
+| Memory | Textures first, then meshes, render targets, uncompressed audio |
+| Hitches | Shader compilation, asset loads, GC, spawning, physics wake-ups |
+
+## Rough budgets per view
+
+Order-of-magnitude starting points; the measured frame time decides. Virtualized geometry changes the triangle rows.
+
+| | Mobile / low web | Mid desktop / web | High PC / console |
+|---|---|---|---|
+| Triangles | 100-500 k | 1-3 M | 5-10 M |
+| Draw calls | 100-200 | 500-1500 | 2000-5000 |
+| Hero character | 5-15 k | 20-50 k | 60-150 k |
+| Common prop | 200-1500 | 500-5 k | 2-15 k |
+| Shadowed lights | 1 | 2-4 | 4-8 |
+| Texture memory | 100-250 MB | 0.5-1.5 GB | 3-6 GB |
+
+## Tools in the order they usually pay off
+
+1. Remove work: cull, lower update rate, cache, bake, stop doing invisible things.
+2. Reduce count: merge static, instance repeats, share materials, atlas.
+3. **LOD:** 3-4 levels, each about 40-50 percent of the last, switching by screen height (e.g. 50, 25, 10 percent, then cull) with dither and hysteresis. Preserve silhouette; include shadows, animation, physics and AI in LOD, not only meshes.
+4. Occlusion through level layout: corners and doors are free culling.
+5. Lower shadow distance and casters before map resolution.
+6. Half-resolution volumetrics, AO and smoke. Dynamic resolution with a floor.
+7. Pool projectiles, effects, decals and sounds. Avoid per-frame allocation.
+8. Stagger AI and perception over frames; use spatial grids rather than all-pairs checks.
+9. Physics: fewer active bodies, simpler shapes, sleeping, tight layer matrix.
+10. Loading: stream asynchronously, compress textures and geometry, precompile shaders, show the playable part first.
+
+## Quality settings
+
+Provide presets when hardware varies: resolution scale, shadows, effects, view distance, post. Never tie gameplay (visibility, physics rate, input) to them.
+
+Protect input latency: a stable 60 with simpler effects beats an uneven 80. After each optimization check that nothing visible or playable broke.
