@@ -78,12 +78,32 @@ box("Crate", (1, 1, 1), (0, 0, 0.5), wood)
 bpy.ops.wm.save_as_mainfile(filepath=str(out / "crate.blend"))
 ```
 
+### By asset type
+
+| Asset | Method and what to get right |
+|---|---|
+| Weapon | From side-view proportions; separate magazine, slide or bolt, trigger; empties for muzzle, ejection, grips, sight; high to low bake for first person |
+| Building | Modular kit on the grid, openings that fit the capsule and camera, simple collision, interior only if entered |
+| Vehicle | Body, wheels with centered pivots, simple convex collision, origin at ground center |
+| Prop | Reuse materials, one collision hull, breakable version if the game breaks it |
+| Terrain | Height data from code or displaced grid, split into chunks, exported height for physics |
+| Vegetation | See `environment-effects.md` |
+| Character | Hard to do well by script. Stylized or mechanical: model, rig, weight, test bends. Realistic human: begin with a licensed or generated base mesh, then retopologize, fit rig and textures; tell the user the quality limit |
+
+**Retopology:** for sculpted, scanned or generated meshes. Static: voxel remesh, then decimate by planar and collapse. Deforming: quads with loops around eyes, mouth, shoulders, elbows and knees; QuadriFlow as a start, joints by hand. Then bake the original onto the new mesh.
+
 ## 4. UV, bake and texture
 
 - Unwrap hero props (seams, or Smart UV as a fallback); box-project architecture for tileables.
-- **Procedural Blender shader nodes do not export.** glTF carries only image textures and constant values wired into Principled BSDF. Bake first.
-- Bake with Cycles, high to low: normal, AO, base color (diffuse with direct and indirect off), roughness, using a cage or extrusion of 1-3 cm and 8-16 px margin. Create an image texture node per material, make it active, select it, then call `bpy.ops.object.bake(type=...)`. Set data-map images to `Non-Color`.
-- Metallic has no direct bake pass: route it through Emission and bake `EMIT`.
+- **Procedural Blender shader nodes do not export.** glTF carries only image textures and constant values wired into Principled BSDF. `scripts/blender_bake.py` bakes them, or a high-poly source, into base color, ORM and normal maps and returns a `.blend` with one exportable material:
+
+```
+blender -b --factory-startup --python-exit-code 1 --python scripts/blender_bake.py -- \
+  --input build/crate.blend --object Crate --high CrateHigh --extrusion 0.03 --output build/baked/crate.blend
+```
+
+- Look at the maps afterwards. Dark patches or skewed detail mean that the extrusion is too small or too large, or that parts of the source touch: separate them, or raise it in 1 cm steps.
+- Metallic has no bake pass of its own; the script routes it through emission. Do the same in custom bakes.
 
 ## 5. Rig and animate
 
@@ -110,7 +130,11 @@ OBJ is for static geometry exchange only: no rig, animation or PBR.
 
 For breakables, `scripts/blender_fracture.py` cuts a closed mesh into Voronoi pieces with an inner material, volume and neighbor data. It prints how much volume was kept (expect 1.0) and how many pieces are unsealed (expect 0; try another seed otherwise).
 
-## 7. Look at it
+## 7. Integrate it
+
+Import into the project, assign to the real scene object or spawner, replace the stand-in, connect collision, sockets, materials and LODs in the way the engine file describes, and clear old references. An unreferenced file in the asset folder does not count.
+
+## 8. Look at it
 
 Render at least one view from the game camera's angle and height and open the image. Script success does not show inverted normals, wrong proportions or stretched textures. Then load it in the engine next to the player for scale, light response, collision and pivot. The render engine id is `BLENDER_EEVEE_NEXT` in 4.2-4.5 and `BLENDER_EEVEE` in earlier versions and 5.x; `BLENDER_WORKBENCH` is quick for shape checks.
 

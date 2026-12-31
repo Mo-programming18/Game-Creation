@@ -30,6 +30,21 @@ def parse():
     return p.parse_args(argv)
 
 
+def clip_fps(path):
+    """Key rate of a glTF file. Importing at another rate would cut loops mid-frame."""
+    raw = path.read_bytes()
+    doc = json.loads(raw[20:20 + int.from_bytes(raw[12:16], "little")] if raw[:4] == b"glTF" else raw)
+    rates = [0]
+    for anim in doc.get("animations", []):
+        for s in anim["samplers"]:
+            acc = doc["accessors"][s["input"]]
+            span = acc["max"][0] - acc["min"][0]
+            if acc["count"] > 2 and span > 0:
+                rates.append((acc["count"] - 1) / span)
+    rate = round(max(rates))
+    return rate if 10 <= rate <= 240 else 30
+
+
 def load(path):
     ext = path.suffix.lower()
     if ext == ".blend":
@@ -37,6 +52,7 @@ def load(path):
         return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if ext in (".glb", ".gltf"):
+        bpy.context.scene.render.fps = clip_fps(path)
         bpy.ops.import_scene.gltf(filepath=str(path))
     elif ext == ".fbx":
         bpy.ops.import_scene.fbx(filepath=str(path))
@@ -198,6 +214,7 @@ def export(path, objects):
     if ext in (".glb", ".gltf"):
         bpy.ops.export_scene.gltf(
             filepath=str(path), use_selection=True, export_yup=True, export_extras=True,
+            export_anim_slide_to_zero=True,        # else loops hold still until the first key
             export_format="GLB" if ext == ".glb" else "GLTF_SEPARATE")
     elif ext == ".fbx":
         bpy.ops.export_scene.fbx(

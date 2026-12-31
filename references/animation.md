@@ -6,7 +6,7 @@ Natural motion comes from timing, weight and connection between states. More cli
 
 | Symptom | Usual cause | Fix |
 |---|---|---|
-| Feet slide | Clip speed does not match movement speed | Speed-matched blend space, stride warp, then foot lock |
+| Feet slide | Several possible causes | Start with the table in `character-locomotion.md` |
 | Robotic | Everything starts and stops together, linear curves | Overlap, eased curves, additive breathing and lean |
 | Pops | Zero-time transitions, mismatched phase | Inertialization, sync markers |
 | Floaty | No anticipation or settle, low gravity | Fix jump values, landing recovery, contact timing |
@@ -19,10 +19,9 @@ Base locomotion, then transitions, upper-body layer (masked at the spine), addit
 
 ## Locomotion and gait
 
-- Author or measure each clip's true speed: stance-foot displacement divided by time. Typical human: walk 1.2-1.6 m/s, jog 2.5-3.5, run 4-6, sprint 6-8.
-- Blend by speed and direction with foot phase synchronized (left plant to left plant).
-- Play rate may vary 0.85-1.15; past that use **stride warping**: scale foot offsets along the travel direction and lower the pelvis so legs do not overextend.
-- Starts, stops and pivots are what reveal quality. Give at least a stop with a settle, and a 180-degree pivot.
+States, speeds, measuring and sourcing clips: `character-locomotion.md`.
+
+- Play rate may vary 0.85-1.15; past that use **stride warping**, up to about 1.4x: scale foot offsets along the travel direction and lower the pelvis so legs do not overextend.
 - Procedural gait (creatures, robots): plant feet, step when the foot is further than a threshold from its home and its opposite is grounded, arc the swing, lead by velocity.
 
 ## Rotation
@@ -59,10 +58,6 @@ Quaternions for storage and interpolation; take the short path (negate if the do
 - **Passive ragdoll at death:** copy the pose and bone velocities, apply the impulse to the struck bone, limit joints, sleep after settling, then fade or freeze.
 - **Cloth:** few hundred vertices, pinned with painted weights, capsule collision, wind; spring bones for minor pieces; reset upon teleport. Keep a skinned fallback at distance.
 - **Feathers and fur:** cards or shells with groom direction, layered by body region, wing feathers as bones fanned by spread. Only for creatures seen up close.
-
-## Sourcing clips
-
-Check the project and engine samples for clips before authoring any. Key simple motions in Blender (see `blender-pipeline.md`). Humanoid mocap cannot be written convincingly from scratch in code: say so, use retargeted licensed clips when the user has them, and improve the rest with procedural layers.
 
 ## Cost
 

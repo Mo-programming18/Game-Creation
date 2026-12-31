@@ -9,9 +9,11 @@
 | Input | | | |
 | Character controller | | | |
 | Camera | | | |
-| Animation | | | |
+| Rig, clips and animation | | | |
 | Physics | | | |
 | Combat or core mechanic | | | |
+| Weapons | | | |
+| AI, NPCs, navigation | | | |
 | Lighting and post | | | |
 | Materials and textures | | | |
 | 3D assets | | | |
@@ -20,7 +22,7 @@
 
 **Baseline measured:** frame time, draw calls, known errors (or "not measured, because ...")
 **Tools available in this session:** engine / Blender / Higgsfield / browser / profiler
-**Observed problems, by player impact:**
+**Problems by player impact, each with its cause:**
 1.
 
 **Must not change:**

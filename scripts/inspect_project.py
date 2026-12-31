@@ -32,11 +32,16 @@ SYSTEMS = {
     "physics": r"Rigidbody|RigidBody|rapier|cannon-es|ammo\.js|Chaos|\bJolt\b|PhysicsServer",
     "particles": r"ParticleSystem|GPUParticles|Niagara|VisualEffect|THREE\.Points",
     "instancing": r"InstancedMesh|MultiMesh|RenderMeshInstanced|HierarchicalInstanced|BatchedMesh",
-    "audio": r"AudioSource|AudioStreamPlayer|PositionalAudio|AudioContext|MetaSound|howler|PlaySound",
+    "audio": r"AudioSource|AudioStreamPlayer|PositionalAudio|new Audio\(|AudioContext|MetaSound|howler|PlaySound",
     "input": r"InputAction|EnhancedInput|Input\.Get|Input\.is_action|addEventListener\(\s*['\"]key|Gamepad",
     "post": r"EffectComposer|PostProcess|WorldEnvironment|VolumeProfile|toneMapping",
+    "weapons": r"\breload\w*\(|muzzle|fireRate",
     "ai": r"NavMesh|NavigationAgent|BehaviorTree|AIController",
 }
+
+NAMES = {  # small projects reveal a system by file name rather than by engine classes
+    "controller": r"player|controller|movement", "ai": r"enem|npc|monster|\bai\b|bot$", "audio": r"audio|sound|sfx",
+    "camera": r"camera", "weapons": r"weapon|gun|shoot|projectile|bullet"}
 
 
 def read(path, limit=400_000):
@@ -147,7 +152,7 @@ def main():
             langs[ext] += 1
             text = read(f)
             for name, pat in SYSTEMS.items():
-                if re.search(pat, text):
+                if re.search(pat, text) or (name in NAMES and re.search(NAMES[name], f.stem, re.I)):
                     systems[name].append(f.relative_to(root).as_posix())
     out = {
         "root": str(root), "file_count": len(files), "engines": detect(root, files),

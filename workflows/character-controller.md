@@ -1,6 +1,6 @@
 # Workflow: Character Controller
 
-Load: `references/game-feel.md`, `references/physics-destruction.md` (Characters section), the engine file.
+Load: `references/character-locomotion.md`, `references/game-feel.md`, `references/physics-destruction.md` (Characters section), the engine file.
 
 1. **Set targets as distances and times:** top speed, time to reach it, stop distance, jump height, time to apex, gap length. Derive constants from them.
 2. **Separate** input intent, movement state (grounded, air, slide, climb, stunned), motor (velocity and collision), and presentation (animation, sound, effects). The presentation reads state and never drives it, except with explicit root motion.

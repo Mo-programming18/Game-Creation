@@ -1,4 +1,4 @@
-# Audio: Generation, Integration and Mix
+# Audio: Planning, Integration and Mix
 
 ## Plan from events, not from a sound list
 
@@ -6,49 +6,31 @@ Walk through one minute of play and note every event that should be heard: playe
 
 Set a **sound identity** in two or three lines before generating: recording perspective (close and dry, or roomy), character (mechanical, organic, synthetic), processing (clean, saturated, lo-fi). Reuse those words in every prompt so the results belong together.
 
-## Higgsfield
+## Choose a source for each sound
 
-### Verify access
+Audit what exists first: keep good files, list the poor and the missing. Then decide **per sound**, not once for the game:
 
-Look for connected Higgsfield tools and read their current schemas; names and models change, so the schema wins over this file. When this skill was written (December 2026) the connector offered audio generation, a batch version, a cost estimate and job polling, with a sound-effect use case and a duration in seconds. If a tool search finds nothing, treat Higgsfield as not connected.
+| Order | Source | Best for | Guide |
+|---|---|---|---|
+| 1 | Good files already in the project | Anything | |
+| 2 | Higgsfield, if verified and affordable | Realistic one-shots, complex events, creatures | `higgsfield-audio.md` |
+| 3 | Another connected or installed generator | Same | Read its schema and license first |
+| 4 | Licensed library, or Foley by the user | Footsteps, cloth, props, voices, ambience | `audio-production.md` |
+| 5 | Synthesis and layering | UI, whooshes, engines, rain, wind, impacts, weapon layers, distant versions | `audio-production.md` |
 
-### Generate
+A missing service moves you down the table; it never ends the work. Mixed sources are normal: a generated body with a synthesized low end and a recorded mechanism is often better than any one of them. The identity statement and the final processing keep them coherent.
 
-1. **Estimate and ask.** Generation uses the user's credits. Quote the batch and get a yes, unless they already approved spending. Start with one test sound per family before the full set.
-2. Mark requests as sound effects and use the server's automatic model unless the user or the schema's own guidance points to a specific one. Some dedicated effect models expose WAV output, seeds, negative prompts and several variants per request; those suit games.
-3. Submit independent sounds as a batch, then wait for the jobs. After a timeout, look up the original jobs before resubmitting, to avoid a double charge.
-4. Download into the project's audio folder with meaningful names: `sfx_rifle_fire_close_01.wav`.
-5. Keep prompt, model and job id in the audio manifest for later regeneration.
-
-### Licensing
-
-Generated audio falls under the user's plan terms. A Higgsfield connector may also offer a **stock sound catalog**. When checked, its terms were per video, one download for one track in one video. Do not ship catalog sounds in a game unless the user confirms that their license covers it. Use generation instead.
-
-### Prompts
-
-Formula: source and action, material, intensity, perspective and space, envelope, exclusions.
-
-- "Single suppressed rifle shot, close first-person perspective, sharp mechanical click and low thump, dry, quick decay under half a second, no music, no voice, no reverb"
-- "One leather boot step on wet gravel, medium weight, close, dry, short"
-- "Large concrete wall collapse, deep initial crack, heavy rubble tumbling, dust settling, 4 seconds, distant"
-- "Steady heavy rain on forest leaves, wide, constant intensity, no thunder, no birds, loopable"
-
-Ask for one event per file and for dry sound; the engine adds the room. Generate layers separately (transient, body, mechanical, tail) for hero sounds such as guns and explosions, so they can vary and react to distance. For repeats make 4-6 variations by changing wording or seed.
-
-### When it is unavailable
-
-1. If the user can open the Higgsfield site, give them ready prompts with duration and filename from the manifest.
-2. Reuse project sounds, or synthesize simple UI, whoosh, hum and impact sounds in code.
-3. Hook up every event anyway with the final filenames and a safe fallback for missing files, so dropping files in completes the job.
-4. Report which sounds are absent. Do not call them done.
+Weapons: `weapon-systems.md`. Rooms, distance and walls: `spatial-audio.md`.
 
 ## Clean up files
 
-Listen where possible; otherwise check length, peak, silence and clipping, and say it was not auditioned. Trim leading silence to under 5 ms (it reads as input lag), add 2-10 ms fades, high-pass rumble, normalize by family. Example with ffmpeg, if installed:
+`scripts/audio_qa.py` measures files (peak, clipping, late start, abrupt end, loop seam, near-duplicates), draws spectrograms and, with `--fix`, writes trimmed, faded and leveled copies. It accepts WAV only.
 
 ```
-ffmpeg -i in.wav -af "silenceremove=start_periods=1:start_threshold=-50dB,afade=t=in:d=0.003" -ac 1 -ar 48000 out.wav
+python scripts/audio_qa.py game/audio --spectrogram build/spec --fix build/audio_fixed
 ```
+
+Late silence counts as input lag: keep it under 5 ms on player actions. It cannot tell whether a sound is convincing, so compare the spectrogram with what the real event should show: impacts start as a full-height vertical line, metal rings as horizontal lines, gunshots have wide-band energy and not one low blob.
 
 Mono for positioned sounds, stereo for ambience, music and UI. Short effects uncompressed or ADPCM in memory; long beds compressed and streamed. Loop at zero crossings or cross-fade the ends; MP3 adds gaps, so use WAV or OGG for loops.
 
@@ -57,15 +39,26 @@ Mono for positioned sounds, stereo for ambience, music and UI. Short effects unc
 - **Trigger from truth:** foot-contact animation events for steps, the hit result for impacts, the state machine for reload stages. Never separate timers.
 - **Surface matrix:** material x intensity chooses the set for footsteps and impacts.
 - **Variation:** random without immediate repeat, pitch +-3-6 percent, volume +-1-2 dB.
-- **Attenuation:** by source: footsteps 10-20 m, speech 25, gunshots several hundred with a distinct distant layer. Add low-pass with distance and occlusion.
 - **Voice limits:** cap per sound (3-8) and overall (32-64), steal the quietest or oldest, and give threats priority.
 - **Ambience:** a stereo bed, plus randomly spaced positional one-shots, cross-faded between zones over 2-4 s. Weather and vehicles follow continuous parameters.
-- **Reverb** by zone, smoothly blended.
+- **Space:** attenuation, occlusion, zones and reverb per `spatial-audio.md`.
 
 ## Mix
 
 Buses: Master, with Music, SFX (weapons, impacts, movement), Ambience, UI, Voice. Leave about 6 dB of headroom and a limiter on master. Rough levels under the loudest weapon: impacts -3 to -6 dB, player steps -12 to -18, ambience -18 to -24. Duck music and ambience under speech and explosions by 3-6 dB with quick attack and slow release. Give each family its own frequency area.
 
-## Test
+## Coverage
 
-Rapid fire, twenty simultaneous impacts, distance walk-away, zone borders, pause, slow motion, mute, missing file, small speakers. Check that sound and picture start within about 30 ms of each other.
+Go through the list and mark each as needed, present or not applicable: footsteps by surface and gait, jump and land, clothing and gear, weapon and handling, impacts, explosions, destruction, vehicles, doors and interactables, weather, water, room tone and ambience, NPC effort and speech, UI, cinematic events, music. Silence should be a decision.
+
+## Test in the game
+
+- **Level:** quiet, typical and busiest scene; nothing important masked; small speakers.
+- **Clipping:** watch the master peak during the busiest scene, not only the files.
+- **Sync:** log event time against play time; picture and sound within about 30 ms.
+- **Space:** walk away, circle the source, step behind a wall, cross a zone border.
+- **Repetition:** 60 seconds of walking and of sustained fire.
+- **Concurrency:** twenty simultaneous impacts: voice count, frame cost, stealing order.
+- **States:** pause, slow motion, mute, tab or window focus loss, missing file.
+
+Replace what fails and test it again. State which sounds nobody has listened to yet.

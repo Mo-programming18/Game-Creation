@@ -11,6 +11,8 @@ Build, hardware, resolution:
 | Collision | Walk all bounds | No escape or snagging | | |
 | Audio | Timing, overlap, pause | In sync, no clipping | | |
 | Visual | Fixed viewpoints | Matches the goal | | |
+| AI | Unattended run, stuck cases | No stuck agents | | |
+| Integration | One action, all listeners | Within 2 frames | | |
 | Performance | Worst scene | Within budget | | |
 | Frame-rate independence | 30 and 144 fps | Same behavior | | |
 | Regression | Earlier features | Unchanged | | |

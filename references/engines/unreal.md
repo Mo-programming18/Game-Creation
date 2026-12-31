@@ -28,6 +28,7 @@ Centimeters, Z up, X forward, left-handed. Normal maps use -Y green. Gravity -98
 | GI and reflections | Lumen; baked light or probes for low-end |
 | Dense geometry | Nanite for static opaque; confirm support for foliage, masked and skinned in this version |
 | Worlds | World Partition, HLOD, PCG framework |
+| AI | Behavior Trees or StateTree, AI Perception, EQS for positions, navmesh |
 | Audio | MetaSounds, attenuation, concurrency, submixes |
 | Hit stop | `CustomTimeDilation` on the two actors |
 

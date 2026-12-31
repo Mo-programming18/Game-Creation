@@ -1,10 +1,10 @@
 # Workflow: Realistic Character Animation
 
-Load: `references/animation.md`, the engine file. If clips must be made or repaired, `references/blender-pipeline.md`.
+Load: `references/character-locomotion.md`, `references/animation.md`, the engine file. If clips must be made or repaired, `references/blender-pipeline.md`.
 
-1. **Watch it first.** Capture idle, start, walk, run, turn, stop, jump, land from the side at quarter speed. Name each fault using the symptom table.
-2. **Audit data:** skeleton, clip list, true clip speeds, root motion, loops, contact events, retargeting scale. Many problems are here.
-3. **Match speed to movement**, then fix loops and foot phase. Reassess, since this alone often removes most sliding.
+1. **Inspect** controller, rig, clip list, state graph. Capture idle, start, walk, run, turn, stop, jump, land from the side at quarter speed.
+2. **Find the cause** with the table in `references/character-locomotion.md`: physics, acceleration, clip quality, blending, root motion, IK or synchronization. Name it before changing anything.
+3. **Measure the clips** with `scripts/blender_clip_report.py`, match them to movement speed, fix loops and foot phase. If clips are missing or poor, go through that reference's sourcing list now. Then look again; this step alone often removes most sliding.
 4. **Transitions:** starts, stops and pivots; inertialize or blend with synchronized phase.
 5. **Body coordination:** turn rate, counter rotation, additive lean, look-at.
 6. **Ground contact:** foot IK with pelvis offset, then foot lock.
@@ -16,4 +16,4 @@ Add layers one at a time with a toggle for each; when something looks wrong, you
 
 Check: foot drift under about 2 cm during stance, no knee pop on stairs, no pop when interrupting any state, crowd cost at the expected character count.
 
-Without usable clips, state that limitation early and offer: procedural layers over simple keyed cycles, a stylized or mechanical character, or clips the user supplies.
+Documenting or enabling a technique is not the goal: the character on screen must move better than in the first capture. Compare both, and report what still looks wrong.

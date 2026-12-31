@@ -43,6 +43,7 @@ Subdivision surfaces: model a clean quad cage, hold edges with support loops or 
 | Caves | Cellular automata, then keep or connect the largest region |
 | Tile consistency | Wave function collapse on a modest tile set with constraints; provide backtracking or restart |
 | Roads, cities | Graph or tensor field, lots by recursive subdivision, facade grammar |
+| Road surface | Spline with width profile, terrain flattened beneath, edge blend, decals; max grade 10-15 percent |
 | Mission pacing | Generate a graph of beats first (key before lock), then embed it in space |
 
 ## Scatter

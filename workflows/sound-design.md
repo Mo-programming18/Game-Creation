@@ -1,15 +1,16 @@
 # Workflow: Sound Design
 
-Load: `references/audio.md`, the engine file.
+Load: `references/audio.md`, the engine file. Then as needed: `references/higgsfield-audio.md`, `references/audio-production.md`, `references/spatial-audio.md`, `references/weapon-systems.md` (weapon audio).
 
-1. **Inventory** existing audio code, buses, files, formats and events. Extend the current audio manager instead of adding another.
-2. **Event list** in priority order in `templates/audio-manifest.md`, with source, material, space, length, variations and loop.
-3. **Sound identity** in two or three lines, agreed with the visual style.
-4. **Wire events first** with temporary sounds. Timing problems show up before anything is spent.
-5. **Generate one per family,** place it in the game, judge it under gameplay conditions, correct the prompt wording, then generate the rest.
-6. **Process:** trim, fade, level, mono or stereo, loop points, names.
-7. **Implement** variation, attenuation, voice limits, occlusion, zones, ducking.
-8. **Mix** in a typical, a quiet and the busiest scene.
-9. Update the manifest with status: generated, integrated, heard in game, pending.
+1. **Inventory** audio code, buses, files and events. Run `scripts/audio_qa.py` on the existing files and listen or look. Mark each: keep, improve, replace, missing. Extend the current audio manager instead of adding another.
+2. **Event list** by priority, using the coverage list in the reference, in `templates/audio-manifest.md`.
+3. **Sound identity** in two or three lines, agreed with the visual style; one identity card per weapon or vehicle.
+4. **Wire events first,** with quick synthesized sounds. Timing problems appear before anything is spent, and the game is never silent.
+5. **Pick a source for each sound** from the table in the reference. Verify access to a tool before planning around it. A tool that is missing, refused or poor sends that sound to the next row, not to the backlog.
+6. **Produce one per family,** place it in the game, judge it in play, adjust, then produce the rest with variations.
+7. **Process and check** all files with the script. Replace those that fail.
+8. **Implement** variation, attenuation, occlusion, zones and tails, voice limits, ducking.
+9. **Mix and test in play** with the list in the reference; replace weak sounds and retest.
+10. Update the manifest status.
 
-You may not be able to hear the result. Then verify what you can (file length, peak level, event timing in logs, voice counts) and ask the user to judge character and balance, naming the specific sounds you are unsure about.
+You may not be able to hear the result. Verify what can be measured (spectrogram, peak, event timing in logs, voice counts), then ask the user to judge character and balance, naming the specific sounds you are unsure about. Never call a sound realistic that nobody has heard.

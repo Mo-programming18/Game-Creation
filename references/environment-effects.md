@@ -32,6 +32,17 @@ Layers: streaks near the camera (GPU particles or scrolling cards in a volume th
 
 Skybox or layered 2D noise serves most games. For volumetrics, ray march a slab: low-frequency shape noise, high-frequency erosion, coverage map, height gradient; Beer-Lambert extinction with a forward-scattering phase function; 32-64 steps at quarter resolution with temporal reprojection. Project a scrolling cloud shadow on the terrain: cheap and very effective.
 
+## Vegetation
+
+- Build from Blender cards or low-poly meshes: trunk geometry, leaf clusters as alpha-tested cards trimmed to the leaf shape, normals bent outward for soft shading. 3-5 variants per species.
+- Wind in the vertex shader: whole-plant sway by height, branch phase by instance, leaf flutter by vertex color. Bend grass away from the player with a small position buffer.
+- Place by rules (`procedural-generation.md`), instance in cells (`gpu-particles.md`), keep trunks collidable and grass not. Shadows only on the nearest range; impostors far away.
+- Clear sightlines and paths: vegetation that hides enemies from the player must hide the player from them too.
+
+## Storms
+
+Sequence: distant rumble, wind gusts, light drops, heavy rain, lightning. Each strike is one event giving bolt, light flash and thunder after distance / 343 s, with a close or far thunder sound. Space strikes randomly 5-25 s, closer ones rarer.
+
 ## Fog, wind and light
 
 - Fog, tone, golden hour, lightning flashes and shafts: `lighting-rendering.md`.

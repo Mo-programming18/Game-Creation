@@ -33,6 +33,7 @@ With an `EffectComposer`, tone mapping and output conversion occur once in the f
 | Reflections, sky, water | Examples `Reflector`, `Sky`, `Water` |
 | Fog, volumetrics | `FogExp2`; screen-space rays or cones in place of true volumetrics |
 | LOD | `THREE.LOD`, drei `Detailed` |
+| Navigation | `recast-navigation` or `three-pathfinding`; grid A* for flat maps; for a few box walls, A* over their inflated corners is enough |
 | Audio | `AudioListener`, `PositionalAudio`; the context must be resumed from a user gesture |
 
 WebGPU: feature-detect and keep a WebGL2 path unless the user accepts limited reach. Compute is unavailable in the fallback.
@@ -55,4 +56,10 @@ GLB with Draco or Meshopt geometry and KTX2 textures; set up the matching decode
 - Resize must update the camera, renderer and composer.
 - Compile ahead with `renderer.compileAsync`.
 - Tools: `renderer.info.render`, stats-gl, Spector.js, browser performance panel. Headless browsers usually use software rendering, so frame rates there say nothing about real hardware.
-- Verify in a real browser: console errors, screenshot at key moments, simulated input. Expose a small debug hook (`window.__game`) in development to set state and read positions.
+- Verify in a real browser, headless if need be. The script serves a build, holds keys, takes screenshots, lists page errors and counts the sounds started:
+
+```
+node scripts/browser_test.mjs --dir dist --keys KeyW:1500,Space:500 --out build/shots
+```
+
+  Pass `--scenario checks.mjs` for real assertions. Expose a small debug hook (`window.__game`) in development to set state, step time and read positions. Drive update functions at fixed steps of 1/30, 1/60 and 1/144 to measure foot drift, travel and AI arrival without depending on render speed.

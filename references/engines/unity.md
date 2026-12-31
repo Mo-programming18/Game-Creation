@@ -24,6 +24,7 @@ Meters, Y up, Z forward, left-handed. Normal maps +Y. Lit shaders read smoothnes
 | Instancing | SRP Batcher first; `Graphics.RenderMeshInstanced` or indirect; GPU Resident Drawer in Unity 6 URP/HDRP |
 | Light | Probe volumes or light probes, reflection probes, baked GI |
 | Volumetrics, water | Built into HDRP; custom or third-party in URP |
+| Navigation | AI Navigation package: `NavMeshSurface`, `NavMeshAgent` |
 | Destruction | Swap to pre-fractured prefab; no built-in fracture |
 | Audio | AudioMixer groups, snapshots, 3D rolloff, pooled sources |
 | Loading | Addressables when content is large |

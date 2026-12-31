@@ -27,6 +27,7 @@ Meters, Y up, -Z forward (imported glTF models usually face +Z; use the `use_mod
 | GI | LightmapGI, VoxelGI, SDFGI, ReflectionProbe |
 | Physics | Godot Physics or Jolt (built in from 4.4); `RigidBody3D`, `PhysicalBone3D` ragdoll |
 | Vehicles | Raycast suspension on `RigidBody3D`; `VehicleBody3D` for simple cases |
+| Navigation | `NavigationRegion3D`, `NavigationAgent3D` with avoidance |
 | Hit stop | Pause the actors' AnimationPlayers; `Engine.time_scale` affects everything |
 | Audio | Buses, `AudioStreamPlayer3D`, `AudioStreamRandomizer` for variations |
 | Smoother motion | Physics interpolation (3D from 4.4), or raise the tick rate |

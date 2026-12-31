@@ -44,7 +44,7 @@ Order-of-magnitude starting points; the measured frame time decides. Virtualized
 1. Remove work: cull, lower update rate, cache, bake, stop doing invisible things.
 2. Reduce count: merge static, instance repeats, share materials, atlas.
 3. **LOD:** 3-4 levels, each about 40-50 percent of the last, switching by screen height (e.g. 50, 25, 10 percent, then cull) with dither and hysteresis. Preserve silhouette; include shadows, animation, physics and AI in LOD, not only meshes.
-4. Occlusion through level layout: corners and doors are free culling.
+4. Culling: view-frustum culling is automatic in the usual engines if bounds are right and objects are not merged across the level. Gain occlusion through level layout: corners and doors are free culling.
 5. Lower shadow distance and casters before map resolution.
 6. Half-resolution volumetrics, AO and smoke. Dynamic resolution with a floor.
 7. Pool projectiles, effects, decals and sounds. Avoid per-frame allocation.

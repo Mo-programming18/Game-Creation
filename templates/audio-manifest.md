@@ -2,8 +2,8 @@
 
 Sound identity:
 
-| Event | File base name | Prompt | Length (s) | Variations | Mono / stereo, loop | Trigger in code | Bus, range | Model and job id | Status |
+| Event | File base name | Source (Higgsfield, library, Foley, synth) and license | Prompt or recipe | Length (s) | Variations | Mono / stereo, loop | Trigger in code | Bus, range | Status |
 |---|---|---|---|---|---|---|---|---|---|
 
-Status: planned, generated, processed, wired, heard in game, pending (say why).
+Status: planned, produced, checked by script, wired, heard in game, replace later (say why). Put model and job id in the recipe column.
 Credits estimated / approved / used:

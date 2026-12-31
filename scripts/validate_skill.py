@@ -22,6 +22,12 @@ if not desc or len(desc[1]) > 1024 or re.search(r"[<>]", desc[1]):
     errors.append("description is missing, over 1024 characters, or has angle brackets")
 elif ": " in desc[1] and desc[1][0] not in "\"'":
     errors.append("description contains ': ' and needs quotes to be valid YAML")
+version = re.search(r"^\s+version:\s*[\"']?([\d.]+)", head[1], re.M)
+log = root / "CHANGELOG.md"
+if log.exists():
+    top = re.search(r"v(\d+\.\d+\.\d+)", docs[log])
+    if not version or not top or version[1] != top[1]:
+        errors.append("version in SKILL.md differs from the newest CHANGELOG entry")
 if len(docs[main].splitlines()) > 500:
     errors.append("SKILL.md is over 500 lines")
 
@@ -29,7 +35,7 @@ if len(docs[main].splitlines()) > 500:
 linked = {main}
 count = 0
 for doc, text in docs.items():
-    for ref in re.findall(r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:md|py))\b", text):
+    for ref in re.findall(r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:md|py|mjs))\b", text):
         hits = [c for c in (root / ref, doc.parent / ref) if c.is_file()]
         if hits:
             count += 1
@@ -37,7 +43,7 @@ for doc, text in docs.items():
         elif ref.endswith(".md") and not ref.endswith("NAME.md") or ref.startswith("scripts/"):
             errors.append(f"{doc.relative_to(root)}: broken reference {ref}")
 for p in root.rglob("*"):
-    if p.suffix in (".md", ".py") and "__pycache__" not in p.parts and p.resolve() not in linked:
+    if p.suffix in (".md", ".py", ".mjs") and "__pycache__" not in p.parts and p.resolve() not in linked:
         errors.append(f"orphan, nothing points to it: {p.relative_to(root)}")
 
 seen = {}

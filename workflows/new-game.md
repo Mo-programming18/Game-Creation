@@ -7,7 +7,7 @@ Load: `references/technique-selection.md`, the engine file, then the genre workf
 3. **Skeleton.** Runnable project with fixed-step loop, input map, state flow (menu, play, pause, end, restart), tunables in one place, debug overlay with frame time.
 4. **Grey-box loop.** Primitives, real scale, final controls and camera. Play it. Do not go on until moving and the main action feel good; load `references/game-feel.md` and `references/camera.md`.
 5. **Vertical slice plan** with `templates/implementation-plan.md`: techniques, assets, sounds, budgets.
-6. **Produce and integrate** in slices: player, main interaction, environment, opponents, light, audio. After each one the game runs and looks more finished.
+6. **Produce and integrate** in slices: player, main interaction, environment, opponents (`workflows/enemy-ai.md`), light, audio. Connect them with `workflows/system-integration.md`. After each one the game runs and looks more finished.
 7. **Content and difficulty.** Teach one thing at a time, vary, combine. Check that it can be finished and failed.
 8. **Finish:** instant restart, settings (volume, sensitivity, shake), resize and focus loss, controller or touch if targeted, loading state, empty and error states.
-9. Test with `templates/test-plan.md`, optimize, report. Include how to run it.
+9. Test with `workflows/quality-assurance.md`, optimize, report. Include how to run it.

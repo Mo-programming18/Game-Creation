@@ -1,5 +1,7 @@
 # Technique Selection
 
+Facts per technique (needs, cost, engines, test) are in `technique-catalog.md`. This file is about choosing.
+
 Use in the planning phase to turn "make it better" into a short, justified list.
 
 ## Method
