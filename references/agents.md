@@ -58,7 +58,7 @@ Done when: checks to run and the numbers they must reach
 Return: paths, numbers measured, what was not verified, what surprised you
 ```
 
-Put constraints of the user in every brief (no downloads, keep level 1 unchanged, no paid credits). They do not travel by themselves.
+Put constraints of the user in every brief (no downloads, keep level 1 unchanged, no credits spent). They do not travel by themselves.
 
 ## Handoff record
 

@@ -88,7 +88,35 @@ requestAnimationFrame(step);
 
 ## Quality settings
 
-Provide presets when hardware varies: resolution scale, shadows, effects, view distance, post. Never tie gameplay (visibility, physics rate, input) to them.
+Four presets when hardware varies. Keep a project's own presets and names if it has them, and fill their gaps. Starting values for a third-person game; measure and move them:
+
+| | Low | Medium | High | Ultra High |
+|---|---|---|---|---|
+| Aim | 30-60 fps on integrated graphics | 60 on a modest card | 60 on a current mid card | Best image at 60 on a strong card |
+| Render scale | 0.6-0.75 | 0.85 | 1 | 1 to 1.5, only while frame time allows |
+| Models | LOD one step lower | LOD as made | As made, switched later | LOD0 kept twice as far |
+| Textures, hero / rest | 1024 / 512 | 2048 / 1024 | 2048 / 1024 | 4096 / 2048, if memory holds them |
+| Shadows | One 1024 map, near only; blobs for characters | 2048, near | 2 cascades of 2048 | 3-4 cascades, soft edges, contact shadows |
+| Lights | Sun and ambient, baked rest | 2-4 dynamic, no shadow | 4-8, one with shadow | More, shadows for those near the player |
+| Particles | 25 %, no soft edges | 50 % | 100 % | 100-150 %, lit smoke |
+| Post | Tone mapping only | + cheap antialiasing, light bloom | + ambient occlusion | + what the scene profits from |
+| Animation | Full rate to 10 m, then every 2nd to 6th frame; no cloth | To 18 m | To 30 m, IK near | To 50 m, IK and secondary motion near |
+| Characters | Baked beyond 15 m | Beyond 25 m | Beyond 40 m | Beyond 60 m |
+| Draw calls, about | 300 | 800 | 1500 | 2500 |
+
+Never tie gameplay to a preset: enemies, cover, visibility, physics rate, input and hit times are equal in all four. Choose the first preset from a short measurement, not from the name of the card, and let the player change it. Ultra High still has a budget: an effect nobody can point out in two screenshots is left out.
+
+## Many animated characters
+
+Cost comes in three parts, so measure which one hurts: animation on the processor, draw calls (one per mesh, material and shadow pass), skinning on the card.
+
+1. One mesh, one material and under about 60 bones per creature; drop fingers and toes that nobody sees.
+2. Share the geometry; clone only the skeleton.
+3. Update by distance and visibility. Unseen ones only keep time, so that attacks still hit when they should.
+4. Beyond the near ones play baked poses in instances. They cannot blend, aim or use IK, so bring a creature back to a real skeleton before it acts.
+5. Enlarge the bounds of skinned meshes, or leaping bodies vanish at the edge of the screen.
+
+Measured with 150 lions of 9,746 triangles and 53 bones on an RTX 4050 laptop, Three.js, shadows on: real skeletons 14 ms per frame with 216 draw calls; update budget cut animation from 2.6 to 0.6 ms; baked instances 3.2 ms with 3 draw calls, and the picture was the same.
 
 Compare runs with `scripts/perf_compare.py`: three runs each of the same scripted route, before and after. One run proves nothing, and a display at 60 Hz hides gains in the median.
 

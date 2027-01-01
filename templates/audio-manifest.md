@@ -6,4 +6,4 @@ Sound identity:
 |---|---|---|---|---|---|---|---|---|---|
 
 Status: planned, produced, checked by script, wired, heard in game, replace later (say why). Put model and job id in the recipe column.
-Credits estimated / approved / used:
+Generator: proof that it was free (allowance, estimate 0, balance before and after):

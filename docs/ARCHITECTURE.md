@@ -26,7 +26,7 @@ Only the entry is always loaded. It leads to one workflow; the references that t
 - **Roles are described, not faked.** Whether a role becomes a real subagent depends on the session. The handoff record is the same both ways.
 - **Gates run on the exported file and the running game,** not on the source, because that is where assets fail.
 - **A tool refuses rather than warns** when a claim lacks proof: exit code 1 stops the next step.
-- **Standard library first.** Only the audio tools need numpy or scipy; Blender tools use what Blender ships.
+- **Standard library first.** Only the audio and character tools need numpy or scipy (`scripts/glb_lib.py` is the shared GLB reader of the latter); Blender tools use what Blender ships.
 - **Documents are tested.** `scripts/self_test.py` cuts the Python recipes out of the Blender references and runs them.
 
 ## Extending

@@ -1,6 +1,30 @@
 # Release Notes
 
 
+## game-creation v2.1.0 — Characters, Creatures and Mesh2Motion
+
+Built on 2.0.0; its commands, files and scripts keep working. One rule is stricter: Higgsfield is used only when a request is verified to be free.
+
+### Characters and creatures
+- Guide to Mesh2Motion: when to use it and when not, its nine rigs and their gaps, both routes (app or script), Blender preparation, faults, license with the bodies that are not CC0.
+- Workflow from body to moving character, which begins by choosing the shortest route.
+- Creature movement: how size sets time, footfall table, gorilla, lion, dragon, bird, giant, parts of an attack.
+
+### New tools
+- `blender_fit_rig.py` fits a library skeleton into your own mesh and keeps the library's clips usable.
+- `glb_clips.py` puts clips on a body, corrects hip height, and refuses clips that would twist it.
+- `glb_motion.py` writes gaits, attacks, hits and roars that no library has.
+- `character_check.py` plays every clip and finds torn skin, wrong axes, bad weights, sinking feet, open loops.
+- `character-animator.mjs`, code for Three.js games without React: gaits by real speed, ranked actions, events on clip times, separate ground and air movement, update budget, baked crowds.
+- `synth_sfx.py` has creature voices and a `--size` for bodies and steps.
+
+### Better
+- Four quality presets, Low to Ultra High, with starting values, and a section on many animated characters.
+- Character checks in the quality workflow, from file to running game.
+- `blender_clip_report.py` also measures at the ball of the foot, so sprints get a speed.
+- A new self-test group for the character tools.
+
+
 ## game-creation v2.0.0 — Autonomous Game Development System
 
 Tag: `v2.0.0`. Built on 1.2.0; all its commands, files and scripts keep working. What moved and why: `docs/MIGRATION.md`. Structure: `docs/ARCHITECTURE.md`. Results and known limits: `docs/VALIDATION.md`.

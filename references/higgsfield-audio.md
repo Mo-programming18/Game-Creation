@@ -1,6 +1,15 @@
 # Higgsfield Audio Workflow
 
-Preferred generator for sound effects when it is connected. If it is not, or the user declines the cost, go straight to `audio-production.md`; production does not stop here.
+Use it **only for generation or assets that are verified to be free**. In every other case go straight to `audio-production.md`; production does not stop here.
+
+## The rule on credits
+
+- Never buy credits, never use credits, never start a paid generation, also not a small test. Asking the user to approve the cost is not the way round it: the alternative is a free source.
+- Never assume that something is free. A model being listed, a plan being active or a low price proves nothing.
+- Before each batch verify it in the account's own data: the model's entry shows a free or unlimited allowance that applies to this request, **and** the cost estimate for exactly this request is 0. Where the request has a switch for free generations, set it. If any of it is missing, unclear or above 0, do not generate.
+- Afterwards compare the balance. If it fell, stop using the service and say so.
+
+On the account checked in January 2027 the model list showed no free generations and no unlimited mode, so nothing was generated.
 
 ## Verify access
 
@@ -8,15 +17,15 @@ Look for connected Higgsfield tools and read their current schemas; names and mo
 
 ## Generate
 
-1. **Estimate and ask.** Generation uses the user's credits. Quote the batch and get a yes. A request that names Higgsfield as the source to use is a yes for a modest batch: keep it small, reuse takes, and report the credits spent. Look for unlimited or free modes first. Start with one test sound per family before the full set.
+1. **Prove that it is free** by the rule above. Keep the batch small, reuse takes, and start with one test sound per family before the full set.
 2. Mark requests as sound effects and use the server's automatic model unless the user or the schema's own guidance points to a specific one. Some dedicated effect models expose WAV output, seeds, negative prompts and several variants per request; those suit games.
-3. Submit independent sounds as a batch, then wait for the jobs. Accounts limit how many run at once (8 were allowed in December 2026), so queue the rest. After a timeout, look up the original jobs before resubmitting, to avoid a double charge.
+3. Submit independent sounds as a batch, then wait for the jobs. Accounts limit how many run at once (8 were allowed in December 2026), so queue the rest. After a timeout, look up the original jobs before resubmitting.
 4. Download into the project's audio folder with meaningful names: `sfx_rifle_fire_close_01.wav`.
 5. Keep prompt, model and job id in the audio manifest for later regeneration.
 
 ## Licensing
 
-Generated audio falls under the user's plan terms. A Higgsfield connector may also offer a **stock sound catalog**. When checked, its terms were per video, one download for one track in one video. Do not ship catalog sounds in a game unless the user confirms that their license covers it. Use generation instead.
+Generated audio falls under the user's plan terms. A Higgsfield connector may also offer a **stock sound catalog**. When checked, its terms were per video, one download for one track in one video. Do not ship catalog sounds in a game unless the user confirms that their license covers it. Use a free library from `audio-production.md` instead.
 
 ## Prompts
 
@@ -31,10 +40,10 @@ Ask for one event per file and for dry sound; the engine adds the room. Generate
 
 ## Choose and refine
 
-Run `scripts/audio_qa.py` on the downloads with `--spectrogram` and discard clipped, silent, late or near-identical takes. Judge each survivor against the event: right material, right size, one event only, no added music or voice, no baked-in room. Change one phrase of the prompt at a time. After two or three failed attempts, change the method: layer it with a synthesized or recorded part instead of spending more credits.
+Run `scripts/audio_qa.py` on the downloads with `--spectrogram` and discard clipped, silent, late or near-identical takes. Judge each survivor against the event: right material, right size, one event only, no added music or voice, no baked-in room. Change one phrase of the prompt at a time. After two or three failed attempts, change the method: layer it with a synthesized or recorded part instead of generating again.
 
 Then process, import, position and synchronize as described in `audio.md`.
 
 ## If tools exist but not as an integration
 
-When the user can open the Higgsfield site, give them a ready list from the audio manifest: prompt, duration, variations, filename. Wire up the events meanwhile, with sounds from `audio-production.md` in place, so the game is never silent.
+When the user chooses to work on the Higgsfield site themselves, give them a ready list from the audio manifest: prompt, duration, variations, filename. Wire up the events meanwhile, with sounds from `audio-production.md` in place, so the game is never silent.

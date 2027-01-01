@@ -1,6 +1,6 @@
 # Workflow: 3D Asset Production
 
-Weapons have their own workflow: `workflows/blender-weapon.md`.
+Weapons have their own workflow: `workflows/blender-weapon.md`. So have characters and creatures: `workflows/character-production.md`.
 
 Load: `references/blender-pipeline.md`; `references/materials.md` for surfaces; the engine file for import.
 

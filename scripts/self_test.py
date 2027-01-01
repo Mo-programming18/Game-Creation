@@ -9,11 +9,13 @@ import json
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from importlib.util import find_spec
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -173,7 +175,72 @@ const keys=[];addEventListener('keydown',e=>keys.push(e.code));setTimeout(()=>{w
         code, out = run("--url", "file:///" + str(g / "bad.html").replace("\\", "/"), "--out", tmp / "shots2")
         assert code == 1 and "on purpose" in out, out
 
+    def characters():
+        """A made-up two-legged body: weights, a written walk with a known speed, clips moved over, faults found."""
+        import numpy as np
+        from glb_lib import Glb
+        names = ["pelvis", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"]
+        at = [(0, 1, 0), (.1, 1, 0), (.1, .52, .03), (.1, .05, 0), (-.1, 1, 0), (-.1, .52, .03), (-.1, .05, 0)]
+        par = [-1, 0, 1, 2, 0, 4, 5]
+        pos, joint, tri = [], [], []
+        for i, h in enumerate(at):
+            end = at[i + 1] if i in (1, 2, 4, 5) else (h[0], h[1] - .05, h[2] + .05) if i else (0, 1.5, 0)
+            base = len(pos)
+            pos += [(h[0] - .03, h[1], h[2]), (h[0] + .03, h[1], h[2]), (end[0], end[1], end[2] + .01)]
+            joint += [(i, 0, 0, 0)] * 3
+            tri += [base, base + 1, base + 2]
+        bind = np.tile(np.eye(4, dtype="<f4"), (7, 1, 1))
+        bind[:, :3, 3] = -np.array(at)
+        parts = [np.array(pos, "<f4"), np.array(joint, "<u2"), np.tile(np.array([1, 0, 0, 0], "<f4"), (21, 1)), np.array(tri, "<u2"), bind.transpose(0, 2, 1).astype("<f4")]
+        kinds, types, blob, views, acc = ["VEC3", "VEC4", "VEC4", "SCALAR", "MAT4"], [5126, 5123, 5126, 5123, 5126], b"", [], []
+        for x, k, t in zip(parts, kinds, types):
+            raw = x.tobytes() + b"\0" * (-len(x.tobytes()) % 4)
+            acc.append({"bufferView": len(views), "componentType": t, "count": x.size if k == "SCALAR" else len(x), "type": k})
+            views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(raw)})
+            blob += raw
+        acc[0].update(min=parts[0].min(0).tolist(), max=parts[0].max(0).tolist())
+        nodes = [{"name": n, "translation": [float(at[i][k] - (at[par[i]][k] if par[i] >= 0 else 0)) for k in range(3)], "children": [j for j in range(7) if par[j] == i]} for i, n in enumerate(names)]
+        for n in nodes:
+            if not n["children"]:
+                del n["children"]
+        doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0, 7]}], "nodes": nodes + [{"name": "Body", "mesh": 0, "skin": 0}], "skins": [{"joints": list(range(7)), "inverseBindMatrices": 4}],
+               "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "JOINTS_0": 1, "WEIGHTS_0": 2}, "indices": 3}]}], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
+
+        def write(d, name):
+            j = json.dumps(d).encode()
+            j += b" " * (-len(j) % 4)
+            (tmp / name).write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(j) + len(blob)) + struct.pack("<I4s", len(j), b"JSON") + j + struct.pack("<I4s", len(blob), b"BIN\0") + blob)
+        write(doc, "legs.glb")
+        bad = json.loads(json.dumps(doc))
+        bad["nodes"][1]["rotation"] = [0, .7071068, 0, .7071068]
+        write(bad, "turned.glb")
+        moves = {"body": "pelvis", "legs": {"L": {"chain": ["thigh_l", "calf_l", "foot_l"]}, "R": {"chain": ["thigh_r", "calf_r", "foot_r"]}}, "stance": {"body": [0, -.06, 0]},
+                 "clips": [{"name": "Walk", "seconds": 1, "gait": {"speed": .8, "duty": .6, "lift": .1, "phase": {"L": 0, "R": .5}}}]}
+        (tmp / "moves.json").write_text(json.dumps(moves))
+        run = lambda f, *x: (lambda r: (r.returncode, r.stdout + r.stderr))(subprocess.run([sys.executable, str(HERE / f), *map(str, x)], capture_output=True, text=True, errors="replace"))
+        code, out = run("glb_motion.py", "--to", tmp / "legs.glb", "--moves", tmp / "moves.json", "--output", tmp / "legs_walk.glb")
+        assert code == 0 and "0.8 m/s" in out, out
+        g = Glb(str(tmp / "legs_walk.glb"))
+        an = g.doc["animations"][0]
+        t = np.linspace(0, g.length(an)[1], 61)
+        foot = g.world(g.clip(an, t), 61)[:, 3, :3, 3]
+        down = foot[:, 1] < foot[:, 1].min() + .004
+        v = (np.diff(foot[:, 2]) / np.diff(t))[down[1:] & down[:-1]]
+        assert len(v) > 20 and abs(np.median(v) + .8) < .03, f"planted foot moves {np.median(v):.3f} m/s, not -0.8"
+        code, out = run("glb_clips.py", "add", "--to", tmp / "legs.glb", "--clips", tmp / "legs_walk.glb", "--output", tmp / "moved.glb")
+        assert code == 0, out
+        code, out = run("character_check.py", tmp / "moved.glb", "--need", "Walk", "--rig", tmp / "legs.glb")
+        assert code == 0, out
+        code, out = run("character_check.py", tmp / "moved.glb", "--need", "Run")
+        assert code == 1 and "Run" in out, out
+        code, out = run("glb_clips.py", "add", "--to", tmp / "turned.glb", "--clips", tmp / "legs_walk.glb", "--output", tmp / "twisted.glb")
+        assert code == 1 and not (tmp / "twisted.glb").exists(), "other bone axes were accepted: " + out
+
     tests = [skill, inspector, ledger, frames]
+    if find_spec("numpy"):
+        tests.append(characters)
+    else:
+        print("skipped, numpy not found: characters")
     if shutil.which("node"):
         tests.append(browser)
     else:

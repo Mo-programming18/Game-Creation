@@ -114,7 +114,7 @@ Cost: L, M, H for typical use, with the resource it loads. Engines: "all" means 
 
 | Technique | What it does | Use when | Not when | Needs | Engines | Cost | Test | Guide |
 |---|---|---|---|---|---|---|---|---|
-| AI sound generation | Audio from a prompt | Realistic, specific one-shots | No approval for cost | Verified tool, license | files for all | none at run time | QA script and in-game check | `higgsfield-audio.md` |
+| AI sound generation | Audio from a prompt | Realistic, specific one-shots | Not verified as free | Verified tool, license | files for all | none at run time | QA script and in-game check | `higgsfield-audio.md` |
 | Audio synthesis | Builds sound from signals | UI, weather, engines, layers | Voices, animals | numpy or engine DSP | files; UE MetaSounds, Web Audio live | none if rendered | Spectrum, listening | `audio-production.md` |
 | Procedural sound | Generated live from state | Engines, wind, endless variation | A few files suffice | Audio-thread DSP | UE, 3 Web Audio, G generator | M CPU | Parameter extremes, no crackle | `audio-production.md` |
 | Foley | Recorded performance | Steps, cloth, handling | No quiet place or mic | Recorder, user time | files for all | none | Noise floor, variation | `audio-production.md` |

@@ -13,8 +13,8 @@ Audit what exists first: keep good files, list the poor and the missing. Then de
 | Order | Source | Best for | Guide |
 |---|---|---|---|
 | 1 | Good files already in the project | Anything | |
-| 2 | Higgsfield, if verified and affordable | Realistic one-shots, complex events, creatures | `higgsfield-audio.md` |
-| 3 | Another connected or installed generator | Same | Read its schema and license first |
+| 2 | Higgsfield, only if verified as free for this request | Realistic one-shots, complex events, creatures | `higgsfield-audio.md` |
+| 3 | Another connected or installed generator, free to use | Same | Read its schema and license first |
 | 4 | Licensed library, or Foley by the user | Footsteps, cloth, props, voices, ambience | `audio-production.md` |
 | 5 | Synthesis and layering | UI, whooshes, engines, rain, wind, impacts, weapon layers, distant versions | `audio-production.md` |
 
