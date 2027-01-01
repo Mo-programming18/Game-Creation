@@ -12,7 +12,7 @@ Use when a mesh and material repeat, about 50 or more times. Below that, batchin
 
 ## Crowds
 
-Baked vertex or bone animation textures, sampled by time and per-instance phase. Vary phase, speed (0.9-1.1), scale and palette, or the crowd moves in unison. Use real skeletons for the nearest 10-30, baked animation for the middle, impostors far away. Simulate steering in a coarse grid at 5-10 Hz and interpolate.
+Baked vertex or bone animation textures, sampled by time and per-instance phase. Vary phase, speed (0.9-1.1), scale and palette, or the crowd moves in unison. Use real skeletons for the nearest 10-30, baked animation for the middle, impostors far away. For Three.js both parts are ready in `templates/character-animator.mjs` (`AnimationBudget`, `BakedCrowd`). Simulate steering in a coarse grid at 5-10 Hz and interpolate.
 
 ## Particle design
 

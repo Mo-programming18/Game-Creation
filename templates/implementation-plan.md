@@ -15,6 +15,6 @@
 |---|---|---|---|---|---|
 
 **Tools verified in this session:** and the fallback for each missing one
-**Assets needed:** see the asset manifest. **Sounds needed:** see the audio manifest, with estimated credits.
+**Assets needed:** see the asset manifest. **Sounds needed:** see the audio manifest.
 **Budgets:** frame time, triangles, draw calls, memory
 **Decisions for the user:**

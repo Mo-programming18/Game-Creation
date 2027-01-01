@@ -4,6 +4,8 @@ python synth_sfx.py --list
 python synth_sfx.py gunshot --preset rifle --variations 5 --out audio/weapons
 python synth_sfx.py gunshot --preset rifle --distance 250 --space outdoor --out audio/weapons
 python synth_sfx.py footstep --preset gravel --variations 6 --intensity 0.7 --out audio/steps
+python synth_sfx.py creature --preset roar --size 4 --variations 4 --out audio/beast
+python synth_sfx.py footstep --preset dirt --size 4 --variations 6 --out audio/beast      # a giant's step
 python synth_sfx.py --batch sounds.json --out audio      # list of {"sound","preset",...}
 
 48 kHz 16-bit WAV. One-shots are mono; loops are seamless stereo beds.
@@ -23,6 +25,7 @@ except ImportError:
     sys.exit("numpy is missing. Use Blender's bundled Python, or install numpy with permission.")
 
 SR = 48000
+SIZE = 1.0      # body size against a human; creature and footstep use it
 
 
 # ---------- building blocks ----------
@@ -276,6 +279,12 @@ def footstep(r, preset, k):
             return sweep(gl * 4, f * .7, f * 1.3, .01, gl) * r.uniform(.2, 1)
         return unit(biquad(noise(r, gl * 4), "bp", f, 2) * decay(gl * 4, gl * r.uniform(.5, 1.2))) * r.uniform(.1, 1) ** 2
 
+    if SIZE > 1.2:                      # weight: a long low thump, then loose ground falling back
+        s, t = SIZE ** .5, .12 * SIZE ** .5
+        thump = sweep(t * 6, 75 / s, 32 / s ** .5, .03 * s, t)
+        slow = band(noise(r, t * 5), 40, 260 / s) * decay(t * 5, t * .8, .004)
+        fall = grains(r, .5 * s, n * s * .6, grit, lambda: r.beta(1.3, 3) * .5 * s)
+        return mix((unit(strike(1)), .35, 0), (unit(thump), .8, 0), (unit(slow), .7, 0), (unit(fall), gg * .35, .03))
     span = contact + .09
     crunch = grains(r, span + .12, n * (.7 + .6 * k), grit, lambda: r.beta(1.6, 2.4) * span)
     return mix((strike(1), .8, 0), (strike(.5 + .2 * r.uniform()), .7, contact), (unit(crunch), gg, .002))
@@ -374,6 +383,47 @@ def thunder(r, preset, k):
     return mix(*layers)
 
 
+#          seconds, pitch start/top/end, rough, breath, formants closed, formants open, attack
+VOICES = {
+    "roar": (1.9, 95, 190, 80, .75, .55, (320, 800, 2000), (620, 1250, 2600), .12),
+    "growl": (1.6, 62, 74, 55, .9, .35, (260, 640, 1700), (330, 760, 1900), .25),
+    "hurt": (.55, 210, 300, 120, .6, .5, (420, 1000, 2300), (700, 1400, 2800), .015),
+    "attack": (.7, 130, 260, 110, .7, .6, (380, 900, 2100), (680, 1350, 2700), .04),
+    "screech": (1.1, 620, 980, 540, .45, .45, (900, 2100, 3900), (1400, 2900, 5200), .03),
+    "breath": (1.5, 0, 0, 0, 0, 1, (300, 900, 2200), (420, 1100, 2500), .45),
+}
+
+
+def creature(r, preset, k):
+    """Voice: rough pulses of the throat and breath, shaped by a mouth that opens and closes. Bigger is lower and slower."""
+    sec, f0, f1, f2, rough, air, shut, wide, att = VOICES[preset]
+    sec *= SIZE ** .35 * r.uniform(.88, 1.15)
+    drop = SIZE ** -.6 * r.uniform(.94, 1.07)
+    n = int(sec * SR)
+    t = np.linspace(0, 1, n)
+    wander = np.interp(t, np.linspace(0, 1, 14), 1 + .05 * r.standard_normal(14))
+    opened = np.clip(np.minimum(t / max(.12, att), (1 - t) / .45), 0, 1) ** .8
+    env = np.minimum(t * sec / att, 1) * np.clip((1 - t) / .4, 0, 1) ** 1.3
+    flutter = np.interp(np.arange(n), np.arange(0, n + 900, 900), 1 + rough * .35 * r.standard_normal(n // 900 + 2))
+    voice = np.zeros(n)
+    if f0:
+        pitch = np.interp(t, [0, .25, .6, 1], [f0, f1, f1 * .9, f2]) * drop * wander
+        jitter = np.interp(np.arange(n), np.arange(0, n + 240, 240), 1 + .05 * rough * r.standard_normal(n // 240 + 2))
+        phase = np.cumsum(pitch * jitter) / SR
+        pulse = (1 - phase % 1) ** 3 - .25
+        half = 1 - rough * .6 * (np.floor(phase) % 2)      # every second pulse weaker: the rattle of large throats
+        voice = np.tanh(2.2 * pulse * half * np.clip(flutter, .2, 2))
+    breath = noise(r, sec)[:n] * (1 + .8 * rough * np.abs(voice))
+    src = (1 - air * .5) * unit(voice) + air * .35 * unit(breath)
+    shape = 0
+    for a, b, q, g in zip(shut, wide, (2.2, 3, 3.5), (1, .6, .3)):
+        shape = shape + g * moving_band(src, (a + (b - a) * opened) * max(drop, .3) ** .75, q)
+    x = unit(shape) * env * np.clip(flutter, .5, 1.5)
+    if f0 and SIZE > 1.5:
+        x = mix((x, 1, 0), (unit(band(voice, 28, 120)) * env, .45, 0))   # felt more than heard
+    return np.tanh((1 + 1.6 * k) * unit(x))
+
+
 def ui(r, preset, k):
     def tone(f, sec, tau):
         t = t_axis(sec)
@@ -458,6 +508,7 @@ ONE = {"gunshot": (gunshot, list(GUNS)), "guntail": (guntail, list(GUNS)),
        "explosion": (explosion, ["grenade", "large"]), "collapse": (collapse, ["concrete", "wood"]),
        "cloth": (cloth, ["light", "heavy"]), "whoosh": (whoosh, ["light", "heavy"]),
        "door": (door, ["wood", "metal"]), "thunder": (thunder, ["close", "far"]),
+       "creature": (creature, list(VOICES)),
        "ui": (ui, ["click", "hover", "confirm", "error"])}
 LOOPS = {"rain": (rain, ["light", "heavy"]), "wind": (wind, ["breeze", "strong"]),
          "water": (water, ["stream", "shore"]), "engine": (engine, ["idle", "driving", "truck"])}
@@ -489,8 +540,8 @@ def render(job, out):
     table = ONE.get(sound) or LOOPS.get(sound)
     if not table:
         sys.exit(f"Unknown sound '{sound}'. Use --list.")
-    global DRY
-    DRY = bool(job.get("dry"))
+    global DRY, SIZE
+    DRY, SIZE = bool(job.get("dry")), float(np.clip(job.get("size") or 1, .2, 20))
     fn, presets = table
     preset = job.get("preset") or presets[0]
     if preset not in presets:
@@ -500,7 +551,7 @@ def render(job, out):
         sys.exit(f"Unknown space '{space}': {', '.join(SPACES)}")
     k = float(np.clip(job.get("intensity", .5), 0, 1))
     name = job.get("name") or "_".join(filter(None, [
-        "loop" if sound in LOOPS else "sfx", sound, preset, "dry" if DRY else "", f"{meters:.0f}m" if meters else "", space or ""]))
+        "loop" if sound in LOOPS else "sfx", sound, preset, f"x{SIZE:g}" if SIZE != 1 else "", "dry" if DRY else "", f"{meters:.0f}m" if meters else "", space or ""]))
     made = []
     for i in range(1, int(job.get("variations") or 1) + 1):
         r = np.random.default_rng([int(job.get("seed") or 1), zlib.crc32(f"{sound}/{preset}".encode()), i])
@@ -532,6 +583,7 @@ def main():
     p.add_argument("--preset")
     p.add_argument("--variations", type=int, default=1)
     p.add_argument("--intensity", type=float, default=.5, help="0 to 1")
+    p.add_argument("--size", type=float, default=1, help="creature and footstep: body size against a human, 0.2 to 20")
     p.add_argument("--distance", type=float, default=0, help="meters; filters, does not attenuate")
     p.add_argument("--space", help="bake a room in; prefer engine reverb when available")
     p.add_argument("--dry", action="store_true", help="gunshot without its tail, for automatic fire")

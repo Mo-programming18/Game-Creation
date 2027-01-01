@@ -28,4 +28,4 @@ A command beats the table and holds until the user changes it. Name the active m
 
 ## Limits in every mode
 
-More code, more effects and more files are not more quality. No mode permits spending credits, downloading, installing or replacing a system without the consent the task requires. Consent already given in the request counts; do not ask twice.
+More code, more effects and more files are not more quality. No mode permits using generator credits. None permits downloading, installing or replacing a system without the consent the task requires. Consent already given in the request counts; do not ask twice.

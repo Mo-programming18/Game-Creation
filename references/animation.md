@@ -13,6 +13,16 @@ Natural motion comes from timing, weight and connection between states. More cli
 | Rotates like a turret | Whole capsule snaps to input | Turn rate limit, turn-in-place, hips and spine counter rotation |
 | Hands miss props | Retargeting or proportions | Hand IK to grip sockets |
 
+## The set a character needs
+
+Idle, walk, run, sprint; jump, fall, land; attack, hit, death; then dodge, block and abilities where the game has them. Give the states ranks: death over hit over dodge over attack over movement. A higher rank interrupts at once, an equal one only in the recovery part. Movement is one continuous blend by real speed, not separate states. Flying, swimming or being wounded is a second movement set with its own entry and exit clips. `templates/character-animator.mjs` does this for Three.js.
+
+**Blending two gaits:** keep both on one shared phase, and derive the playback rate from the blended stride, `speed / sum(weight x clip speed x clip length)`. The mean of both rates is wrong: in a test, feet slid 2.5 m/s halfway between walk and sprint, and 0.2 m/s with the right formula.
+
+**Root motion** suits attacks, vaults and take-offs. Move the character by the clip's travel and keep the mesh in place, or it snaps back at the end.
+
+Animals, monsters, giants: `creature-animation.md`.
+
 ## Layer order
 
 Base locomotion, then transitions, upper-body layer (masked at the spine), additives (lean, aim offset, breath, recoil), procedural warping, IK, secondary motion (cloth, hair), ragdoll blend. IK runs near the end since it corrects the final pose.

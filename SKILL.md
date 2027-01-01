@@ -1,8 +1,8 @@
 ---
 name: game-creation
-description: Builds new games and improves existing ones across Unreal, Unity, Godot, Three.js, React Three Fiber and custom engines, from inspection to tested result. Covers movement and animation, weapons, optics and combat, enemy AI, cameras, missions, inventory, progression, saves and menus, physics and destruction, lighting, weather and water, maps, 3D assets, rigs and weapons made in Blender, game audio with Higgsfield or offline, testing and performance. Has STANDARD, PRO and ULTRA modes. Use it whenever the user wants to make, extend, polish, fix or optimize a game or real-time interactive 3D scene, even if they only describe a symptom ("movement feels floaty", "feet slide", "the gun has no punch", "enemies are dumb", "the map looks empty", "FPS drops when it rains") or ask for one game asset, animation, map, effect or sound. Not for offline film renders, 3D printing or CAD, gamifying a normal app, or game business questions.
+description: Builds new games and improves existing ones across Unreal, Unity, Godot, Three.js, React Three Fiber and custom engines, from inspection to tested result. Covers movement and animation, weapons, optics and combat, enemy AI, cameras, missions, inventory, progression, saves and menus, physics and destruction, lighting, weather and water, maps, 3D assets, characters, creatures and weapons made in Blender, rigs and clips from Mesh2Motion, game audio, testing and performance. Has STANDARD, PRO and ULTRA modes. Use it whenever the user wants to make, extend, polish, fix or optimize a game or real-time interactive 3D scene, even if they only describe a symptom ("movement feels floaty", "feet slide", "the gun has no punch", "enemies are dumb", "the map looks empty", "FPS drops when it rains") or ask for one game asset, animation, map, effect or sound. Not for offline film renders, 3D printing or CAD, gamifying a normal app, or game business questions.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Game Creation
@@ -45,8 +45,8 @@ It reports engine, version, pipeline, asset counts and likely systems. Treat it 
 |---|---|
 | Run the game or engine | Static checks and builds, test hooks, a short play-test script for the user |
 | Blender | Routes in `references/blender-automation.md` |
-| Sound generator (Higgsfield preferred) | Source table in `references/audio.md`; `scripts/synth_sfx.py` always works offline |
-| Animation clips | Sourcing list in `references/character-locomotion.md`; `scripts/blender_retarget.py` moves owned clips to another skeleton |
+| Sound generator, only if verified as free (`references/higgsfield-audio.md`) | Source table in `references/audio.md`; `scripts/synth_sfx.py` always works offline |
+| Animation clips, rigs | `references/mesh2motion.md`; sourcing list in `references/character-locomotion.md`; `scripts/blender_retarget.py` moves owned clips to another skeleton |
 | Subagents | One worker takes the roles in turn, see `references/agents.md` |
 | Profiler, screenshots | Say that performance or visuals are unmeasured |
 
@@ -70,7 +70,7 @@ It reports engine, version, pipeline, asset counts and likely systems. Treat it 
 | Verify | Fresh start, first minutes of play, regression list | Requested result seen in the real build |
 | Document | `templates/final-report.md`; what the next person must know, beside the code | |
 
-Loop back whenever a later stage exposes an earlier mistake. When the user asked for the change itself, a plan is never the end: share it in a few lines and carry on. Pause only for a choice that is costly or hard to reverse: replacing a system, changing engine or pipeline, spending paid credits, downloading or installing, publishing.
+Loop back whenever a later stage exposes an earlier mistake. When the user asked for the change itself, a plan is never the end: share it in a few lines and carry on. Pause only for a choice that is costly or hard to reverse: replacing a system, changing engine or pipeline, downloading or installing, publishing. Never spend generator credits.
 
 In a new game, grey-box first: get the core loop fun with primitives, then replace them with real assets. List any primitives that remain.
 
@@ -90,6 +90,7 @@ For each complaint or system: its workflow, the engine file and the references t
 | First-person game | `workflows/first-person.md` |
 | Player movement and controller | `workflows/character-controller.md` |
 | Realistic character animation | `workflows/character-animation.md` |
+| Making or rigging a character, animal, monster or giant | `workflows/character-production.md` |
 | Firearms and other ranged weapons | `workflows/weapon-development.md` |
 | Modeling a weapon | `workflows/blender-weapon.md` |
 | Melee, combos, damage | `workflows/combat.md` |
@@ -119,6 +120,8 @@ For each complaint or system: its workflow, the engine file and the references t
 | Facts on 130 techniques in 15 categories; search it, do not read it whole | `references/technique-catalog.md` |
 | Movement states, clip speeds, finding clips | `references/character-locomotion.md` |
 | IK, blending, warping, ragdoll, cloth, faces, cutscenes | `references/animation.md` |
+| Ready skeletons and clips for people and animals, their limits and license | `references/mesh2motion.md` |
+| Animals, monsters, giants, dragons: footfall, weight, attacks | `references/creature-animation.md` |
 | Rigs, control bones, moving clips between skeletons | `references/rigging.md` |
 | Weapon mechanics, optics, attachments, sound layers | `references/weapon-systems.md` |
 | Perception, navigation, decisions, groups | `references/ai-npc.md` |
@@ -135,12 +138,12 @@ For each complaint or system: its workflow, the engine file and the references t
 | Instancing, crowds, particles, lightning | `references/gpu-particles.md` |
 | Water, rain, storms, clouds, vegetation | `references/environment-effects.md` |
 | Audio planning, integration, mix | `references/audio.md` |
-| Generating sounds with Higgsfield | `references/higgsfield-audio.md` |
+| Generating sounds with Higgsfield, free only | `references/higgsfield-audio.md` |
 | Synthesis, Foley, libraries | `references/audio-production.md` |
 | Distance, walls, rooms, echo | `references/spatial-audio.md` |
-| Budgets, profiling, LOD, culling | `references/performance.md` |
+| Budgets, profiling, LOD, quality presets, many characters | `references/performance.md` |
 
-**Templates**, for work big enough to benefit: `templates/project-analysis.md`, `templates/implementation-plan.md`, `templates/asset-manifest.md`, `templates/audio-manifest.md`, `templates/test-plan.md`, `templates/quality-report.md` (ULTRA gates), `templates/final-report.md`, `templates/release-report.md`. Drop sections that do not apply.
+**Templates**, for work big enough to benefit: `templates/project-analysis.md`, `templates/implementation-plan.md`, `templates/asset-manifest.md`, `templates/audio-manifest.md`, `templates/test-plan.md`, `templates/quality-report.md` (ULTRA gates), `templates/final-report.md`, `templates/release-report.md`. Code to copy into a Three.js game: `templates/character-animator.mjs`. Drop sections that do not apply.
 
 **Bundled tools.** Run these instead of rewriting them; each prints its options with `--help` (after `--` for the Blender ones, which `scripts/blender_run.py` starts):
 
@@ -150,6 +153,9 @@ For each complaint or system: its workflow, the engine file and the references t
 | `scripts/capabilities.py` | Python | Finds and starts the tools that are really installed |
 | `scripts/ledger.py` | Python | Tracks requirement, task, test, evidence; refuses unproven claims; lists what can start now |
 | `scripts/glb_check.py` | Python | Reads an exported GLB as the engine will: textures, clips, sockets, size, budget |
+| `scripts/character_check.py` | Python + numpy | Plays every clip of a skinned GLB: weights, bone axes, torn skin, floor, loops |
+| `scripts/glb_clips.py` | Python + numpy | Puts library clips on a body with the same skeleton; refuses those that would twist it |
+| `scripts/glb_motion.py` | Python + numpy | Writes gaits, attacks, hits and roars for any legs from a description |
 | `scripts/perf_compare.py` | Python | Frame times before and after, separating gain from noise |
 | `scripts/blender_run.py` | Python | Finds Blender, runs scripts without a window, reports real failures |
 | `scripts/synth_sfx.py` | Python + numpy | Renders layered sound effects and loops |
@@ -158,6 +164,7 @@ For each complaint or system: its workflow, the engine file and the references t
 | `scripts/browser_test.mjs` | Node 22+, Chrome or Edge | Plays a web game headless: keys, screenshots, errors, sounds |
 | `scripts/blender_weapon_kit.py` | Blender | Builds a weapon from outlines: parts, wear, bake, pivots, sockets, LOD, export, renders |
 | `scripts/blender_asset.py` | Blender | Validates, makes LODs and collision, exports |
+| `scripts/blender_fit_rig.py` | Blender | Fits a library skeleton into your mesh, skins it, keeps its clips usable |
 | `scripts/blender_bake.py` | Blender | Bakes materials or high-poly detail to textures |
 | `scripts/blender_fracture.py` | Blender | Cuts a mesh into breakable pieces |
 | `scripts/blender_inspect.py` | Blender | Reports on any 3D file and renders a contact sheet or a clip in steps |

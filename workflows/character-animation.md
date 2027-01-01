@@ -1,6 +1,6 @@
 # Workflow: Realistic Character Animation
 
-Load: `references/character-locomotion.md`, `references/animation.md`, the engine file; `references/rigging.md` when clips come from another skeleton. If clips must be made or repaired, `references/blender-pipeline.md`.
+Load: `references/character-locomotion.md`, `references/animation.md`, the engine file; `references/creature-animation.md` for anything that is not human; `references/rigging.md` when clips come from another skeleton. If clips must be made or repaired, `references/blender-pipeline.md`.
 
 1. **Inspect** controller, rig, clip list, state graph. Capture idle, start, walk, run, turn, stop, jump, land from the side at quarter speed.
 2. **Find the cause** with the table in `references/character-locomotion.md`: physics, acceleration, clip quality, blending, root motion, IK or synchronization. Name it before changing anything.

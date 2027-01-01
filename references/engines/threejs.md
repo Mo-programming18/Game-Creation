@@ -26,6 +26,8 @@ With an `EffectComposer`, tone mapping and output conversion occur once in the f
 | Controller | Rapier `KinematicCharacterController`, or capsule vs. octree or BVH |
 | Fast raycasts | `three-mesh-bvh` |
 | Animation | `AnimationMixer`, `crossFadeTo`, additive clips; write inertialization and IK on bones after `mixer.update` |
+| Characters: gaits, actions, events, crowds | `templates/character-animator.mjs`, plain Three.js. In React projects drei's `useAnimations` is enough for simple playback; never add React for it |
+| Compressed GLB | `setMeshoptDecoder`, `DRACOLoader`, `KTX2Loader`, as the file demands |
 | Clone skinned models | `SkeletonUtils.clone`, not `.clone()` |
 | Instancing | `InstancedMesh`, `BatchedMesh`; call `computeBoundingSphere()` after moving instances |
 | Particles | Shader-animated `Points` or instanced quads; ping-pong textures in WebGL2, compute with WebGPU |

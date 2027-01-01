@@ -35,7 +35,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser(prog="blender_clip_report.py")
     p.add_argument("--input", required=True, help=".blend .glb .gltf .fbx")
-    p.add_argument("--feet", help="bone names; default finds foot, then ankle or toe")
+    p.add_argument("--feet", help="bone names; default finds foot, then ankle or toe, and compares with the ball of the foot")
     p.add_argument("--actions", help="only these clips")
     p.add_argument("--speed", action="append", default=[], metavar="CLIP=M/S",
                    help="speed the game moves at, to get a play rate")
@@ -60,11 +60,11 @@ def main():
     rig = rigs[0]
     names = [b.name for b in rig.pose.bones]
     if a.feet:
-        feet = a.feet.split(",")
+        feet, balls = a.feet.split(","), []
         if set(feet) - set(names):
             sys.exit("Bones: " + ", ".join(names))
     else:
-        feet = []
+        feet, balls = [], [n for n in names if re.search("ball|toe", n, re.I) and not re.search(r"ik|pole|ctrl|target|end|tip|leaf|_2", n, re.I)][:4]
         for word in ("foot", "ankle", "toe"):
             feet = [n for n in names if re.search(word, n, re.I)
                     and not re.search(r"ik|pole|ctrl|target|end", n, re.I)][:4]
@@ -72,6 +72,7 @@ def main():
                 break
     if not feet:
         sys.exit("No foot bones found; pass --feet. Bones: " + ", ".join(names))
+    main_feet, feet = len(feet), feet + [b for b in balls if b not in feet]
     want = dict(s.split("=") for s in a.speed)
     acts = [x for x in bpy.data.actions if not a.actions or x.name in a.actions.split(",")]
     if not acts:
@@ -109,20 +110,28 @@ def main():
         travel[2] = 0
         rooted = np.linalg.norm(travel) > .1
         reach = pos[..., 2].max() - pos[..., 2].min()
-        contacts, stance = {}, []
+        contacts, stance, ball_stance = {}, [], []
         vel = np.gradient(pos, dt, axis=0)
         for j, name in enumerate(feet):
             z = pos[:, j, 2]
             down = z < z.min() + max(.015, .12 * (z.max() - z.min()))
             down &= np.abs(vel[:, j, 2]) < max(.25, .15 * np.abs(vel[:, j, 2]).max() + .05)
             starts = [i for i in range(n) if down[i] and not down[i - 1]]
-            contacts[name] = {"phases": [round(i / (n - 1), 3) for i in starts],
-                              "on_ground": round(float(down.mean()), 2)}
+            if j < main_feet:
+                contacts[name] = {"phases": [round(i / (n - 1), 3) for i in starts], "on_ground": round(float(down.mean()), 2)}
             inner = down & np.roll(down, 1) & np.roll(down, -1)
             inner[[0, -1]] = False
-            stance += list(vel[inner, j, :2])
+            if j < main_feet:
+                stance += list(vel[inner, j, :2])
+            else:  # sprints touch the floor for two or three frames only: use every step between two low ones
+                low = z < z.min() + max(.015, .1 * (z.max() - z.min()))
+                ball_stance += [(pos[i + 1, j, :2] - pos[i, j, :2]) / dt for i in range(n - 1) if low[i] and low[i + 1]]
         info = {"clip": act.name, "first_key_s": round(f0 / fps, 3) if ext in (".glb", ".gltf") else 0.0, "frames": n, "seconds": round((n - 1) * dt, 3),
                 "root_motion": bool(rooted), "contacts": contacts}
+        # In a run the ankle rises while the ball of the foot still stands, so take whichever is steadier.
+        uneven = lambda v: np.linalg.norm(np.array(v) - np.median(v, axis=0), axis=1).mean() if len(v) >= 3 else np.inf
+        if uneven(ball_stance) < uneven(stance) * .9:
+            stance, info["measured_at"] = ball_stance, "ball of the foot"
         moves = reach > .03 and len(stance) >= 3
         if moves:
             v = np.array(stance)
@@ -139,6 +148,8 @@ def main():
                     info["advice"] = ("outside 0.85-1.15: use another clip; without one, combine stride warping "
                                   f"x{min(1.4, rate / 1.15):.2f} with the rest as play rate, and judge by eye"
                                   if rate > 1 else "outside 0.85-1.15: use another clip, or shorten the stride")
+        elif reach > .03 and not rooted:
+            info["note"] = "no steady ground contact: pass other --feet, or find the speed in the game by eye"
         if info["first_key_s"] > 1e-3:
             info["start_gap"] = ("clip data starts late; players that loop from time 0 (three.js) freeze for "
                                  "this long every cycle. Re-export with scripts/blender_asset.py or shift the keys")

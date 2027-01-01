@@ -8,7 +8,7 @@ Run `scripts/capabilities.py`; add `--search <folder>` for a portable copy. Take
 
 1. **Local program without a window.** Repeatable, private, free. `scripts/blender_run.py` finds it, runs one or more scripts, and fails when they fail.
 2. **Connected Blender tools (MCP)** in the user's own window. Right for a scene that is already open, for selections and viewport pictures.
-3. **Hosted Blender or image-to-3D services.** They upload content and may cost credits, so ask first. Generated meshes need new topology, scale and UV checks like any other source.
+3. **Hosted Blender or image-to-3D services.** They upload content, so ask first, and use them only where the request is verified to be free. Generated meshes need new topology, scale and UV checks like any other source.
 4. **None.** Write the full script, give the one command to run, and use code-built shapes with the final names and sizes meanwhile. Report the assets as pending. Install nothing without permission.
 
 ## Connected tools (MCP)

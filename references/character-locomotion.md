@@ -68,7 +68,7 @@ Build only states the design needs, each complete with enter, loop, exit and int
 | Root motion | Attacks, vaults, heavy or cinematic characters; costs responsiveness |
 | Hybrid | Code speed while moving, root motion on starts, stops and actions |
 | Motion matching | Large coherent mocap set (minutes of data), engine support, time to tune. Not a cure for few clips |
-| Procedural gait | Creatures, robots, spiders; not human realism |
+| Procedural gait | Creatures, robots, spiders; not human realism. Footfalls: `creature-animation.md` |
 
 ## When clips are missing
 
@@ -76,9 +76,9 @@ Work down this list, checking license and rig compatibility at each step:
 
 1. Clips already in the project, or on a compatible skeleton there.
 2. Engine samples or packs the user owns, retargeted.
-3. A connected animation or rigging service. The Higgsfield connector offered auto-rigging and a searchable library of hundreds of humanoid actions when last checked; it costs credits, so ask, and confirm that the exported clip suits your rig.
-4. Free licensed libraries: name the source and license, and let the user approve the download.
-5. Author in Blender: good for simple, mechanical, creature or stylized motion; blocked from contact, down, passing and up poses, then checked with the clip report.
+3. A connected animation or rigging service. The Higgsfield connector offered auto-rigging and a searchable library of hundreds of humanoid actions when last checked; it costs credits, so leave it out unless this request is verified to be free.
+4. Free licensed libraries: name the source and license, and let the user approve the download. Mesh2Motion has nine rigs with CC0 clips: `mesh2motion.md`.
+5. Write it: `scripts/glb_motion.py` makes gaits and simple attacks from a description (`creature-animation.md`). Or author in Blender: good for simple, mechanical, creature or stylized motion; blocked from contact, down, passing and up poses, then checked with the clip report.
 6. Procedural layers over whatever exists, and say plainly that human realism is limited until real clips arrive.
 
 After import confirm rest pose, scale, root orientation, loop, and that feet touch the floor.

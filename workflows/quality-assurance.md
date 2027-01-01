@@ -23,6 +23,22 @@ Use the highest level this session permits, and name the level in the report. Wh
 
 Only "Verified" may be described as working or complete.
 
+## Characters
+
+| Check | How | Fault and fix |
+|---|---|---|
+| File, skeleton, bone names and axes, weights, loops, floor | `scripts/character_check.py hero.glb --rig skeleton.glb` | Broken or foreign rig: fit or retarget again. Tearing: joints, weights |
+| Textures, size, bounds, sockets | `scripts/glb_check.py` | Wrong scale: fix the export, not the scene |
+| Speed and contacts of each clip | `scripts/blender_clip_report.py` | Sliding: set the gait speed from it |
+| Planted foot in the running game, at every gait and **between** two gaits | World position of the foot bone while it is low | `references/animation.md`, blending |
+| Each transition, interrupted halfway | Largest turn of a bone in one frame, against the clip's own largest | Pop: fade or synchronize |
+| Root motion | Character ends where the clip ends, no jump back | Remove the travel from the mesh or from the code |
+| Steps, blows and sounds on their frame | Log of event times | Hang them on the clip |
+| Limbs through body, ground or props | Look from the game camera, and once from the side | Stance, IK, collision size |
+| Many at once | `scripts/perf_compare.py`, the worst scene | `references/performance.md` |
+| Created and removed ten times | Geometry and texture counts | Dispose skeletons and baked textures |
+| The old game | Its own tests, before and after | Undo, then one change at a time |
+
 ## Procedure
 
 1. Write expected results before running, in `templates/test-plan.md`; for ULTRA work score the gates in `templates/quality-report.md` as well.

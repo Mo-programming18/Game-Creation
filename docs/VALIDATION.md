@@ -1,4 +1,26 @@
-# Validation of 2.0.0
+# Validation
+
+## 2.1.0: characters, creatures, Mesh2Motion
+
+**Status: works as tested with Blender and Three.js.** Same machine and words as below. Tests ran on two throwaway games and on two original creatures, a 5.2 m gorilla and a lion.
+
+| What | Result | Evidence |
+|---|---|---|
+| Library | Executed | All nine rigs: every clip read and put on the rig's own body, no errors. Sample bodies: human clips every tenth only in the last run. Cat, dog, panda and horse versions of the fox are refused at the default limit because of their ears, the zombie because it lacks finger bones |
+| The live app | Partial | A lion was loaded, given the fox skeleton, and four clips exported; the file has no broken values and plays in Three.js. Joints were **not** placed by hand, so its skin stretches. The page logged one error about invalid positions, origin unknown. Retarget, composer and FBX export were not tried |
+| Fit by script | Executed | Gorilla on the human skeleton, lion on the fox skeleton; joints corrected after pictures; file checks without errors |
+| Written moves | Executed | Walks described as 1.30 and 1.35 m/s were measured at exactly that by a separate tool |
+| New game | Executed | Small arena with player and giant: run, jump, roll, block, strike, charge, slam, death, sounds on clip times |
+| Feet in the running game | Executed | Slip of planted feet, cm/s: human 10 walking, 18 sprinting; gorilla 4 and 17; lion 6 and 18. Halfway between two gaits 23 to 39, which can be seen up close. The goal of 2 cm per step is not proven for blends |
+| Dragon | Executed | Library clips: walk, take-off, hover, glide, landing, idle |
+| Existing game | Executed | The lion joined the trial shooter of 2.0.0: its 20 play checks and 11 rule tests still pass, 7 new ones too. Median frame 3.7 to 4.1 ms, within noise |
+| Many creatures | Executed | 150 lions on the RTX 4050: 14 ms with real skeletons, 3.2 ms baked; baked and real picture equal in every pixel at three moments |
+| Creature sounds | Partial | Made offline, file checks without errors, started in the game. Nobody listened |
+| Free Higgsfield generation | Blocked | The account showed no free allowance, so nothing was generated or spent |
+| Quality presets | Simulated | Starting values from experience; not measured on a game with all four |
+| React Three Fiber, Unity, Unreal, Godot | Blocked | No project or not installed |
+
+## 2.0.0
 
 **Status: works as tested on Blender and Three.js. Not fully validated:** no run in Unity, Unreal or Godot, no AI audio generator, no human listener or player.
 
@@ -25,7 +47,7 @@ They ran on a small throwaway game that was made for this purpose with the skill
 
 ## Tools
 
-`python scripts/self_test.py`: 8 of 8 groups pass (structure, inspector, ledger, frame comparison, browser, Blender recipes, retargeting, failure reports). `python scripts/validate_skill.py`: no broken references.
+`python scripts/self_test.py`: all groups pass: 8 in 2.0.0 (structure, inspector, ledger, frame comparison, browser, Blender recipes, retargeting, failure reports), 9 in 2.1.0 (and characters). `python scripts/validate_skill.py`: no broken references.
 
 - Frame comparison on 400 made-up pairs: false alarms 0 % on median and p95, 0.8 % on p99. A real change of 10 % is found every time by the median, 36 % of the time by p95, 4 % by p99.
 - The recorder was checked against a known load: nine times the pixels raised the median from 2.5 to 4.2 ms. Before it waited for the card, the same test showed 0.5 and 0.6 ms.

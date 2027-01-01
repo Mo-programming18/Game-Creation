@@ -13,6 +13,10 @@ Motion quality and layering in the engine belong to `animation.md`. This file ge
 
 **Weapon parts and their motion:** magazine (out along the well, 3-6 cm, before any rotation), bolt or slide (along the bore, length of a cartridge), charging handle, trigger (4-8 deg about its pin), selector, cylinder or pump. Empties mark muzzle, ejection port, grip, support hand, magazine, sight line and rail.
 
+A ready skeleton with a clip library, for people and for animals: `mesh2motion.md`. `scripts/blender_fit_rig.py` puts such a skeleton into your mesh without changing its bone axes, so that its clips keep working.
+
+Import a GLB rig into Blender with `bone_heuristic="BLENDER"` whenever it goes out again: the other choices turn the axes, and older clips then twist the body.
+
 ## Control rig in Blender, deform rig in the engine
 
 IK targets and poles live in Blender. The engine gets only deform bones with sampled keys: constraints do not export.
@@ -85,4 +89,4 @@ Fingers, face and twist bones are not matched. Add them with `--map`, or leave t
 
 ## Before handing over
 
-One root, all scales 1, rest pose unchanged from the mesh that is already in the game, clip names final, loop ends equal to the start, `scripts/glb_check.py model.glb --need-clips "walk,run"` passes, and the character has moved in the game next to a wall and on a slope.
+One root, all scales 1, rest pose unchanged from the mesh that is already in the game, clip names final, loop ends equal to the start, `scripts/glb_check.py model.glb --need-clips "walk,run"` and `scripts/character_check.py model.glb` pass, and the character has moved in the game next to a wall and on a slope.
